@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class IntegrationAnalystAssesmentApplication {
+public class IntegrationAnalystAssessmentApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(IntegrationAnalystAssesmentApplication.class, args);
+        SpringApplication.run(IntegrationAnalystAssessmentApplication.class, args);
     }
 
 }
