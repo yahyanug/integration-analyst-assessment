@@ -17,10 +17,14 @@ paths:
       - Loans
       summary: Calculate loan simulation
       operationId: simulateLoan
-      description: Validates the customer and product, checks the requested amount and tenor against product
-        configuration, and retrieves the estimated repayment schedule from the CBS. Identical requests may
-        return different results when product settings or business date change. No persistent idempotency key
-        is required.
+      description: >
+        Validates the customer and loan product, checks the requested amount and tenor against product
+        configuration, retrieves the current CBS business date (BUSINESS_DATE), and calculates the
+        estimated repayment schedule using that date.
+
+        This operation does not create or modify a loan application or financial transaction.
+        Identical requests may return different results when product configuration or business date changes.
+        A persistent idempotency key is not required.
       parameters:
       - name: X-Correlation-ID
         in: header
@@ -282,7 +286,9 @@ paths:
                     message: An unexpected error occurred
                     correlationId: 550e8400-e29b-41d4-a716-446655440000
         '502':
-          description: Unexpected CBS response or integration configuration failure.
+          description: >
+            Unexpected CBS response, missing or invalid CBS business date, or integration
+            configuration failure.
           headers:
             X-Correlation-ID:
               $ref: '#/components/headers/CorrelationId'

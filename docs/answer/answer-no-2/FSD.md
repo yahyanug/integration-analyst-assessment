@@ -42,6 +42,7 @@ The loan simulation feature allows customers to calculate estimated loan install
 | BR-06 | Loan calculations must be performed by the Core Banking System. |
 | BR-07 | Loan simulation must not create or modify an actual loan application. |
 | BR-08 | Simulation results must reflect the repayment schedule returned by the Core Banking System. |
+| BR-09 | Loan simulation must use the current business date provided by the Core Banking System. |
 
 ## 4. Functional Requirements
 
@@ -56,6 +57,7 @@ The loan simulation feature allows customers to calculate estimated loan install
 | FR-07 | Return detailed repayment schedules. |
 | FR-08 | Return appropriate error responses for invalid requests. |
 | FR-09 | Handle external system failures without returning incorrect simulation results. |
+| FR-10 | Retrieve the current business date from the Core Banking System before calculating the loan simulation. |
 
 ## 5. Non-Functional Requirements
 
@@ -104,6 +106,8 @@ The loan simulation feature allows customers to calculate estimated loan install
 | AC-09 | Persistent CBS failure | A controlled error response is returned. |
 | AC-10 | Repeated simulation request | No loan application or financial transaction is created. |
 | AC-11 | Successful calculation | Monetary values and repayment schedules match the CBS response. |
+| AC-12 | Valid CBS business date | Simulation uses the current CBS business date. |
+| AC-13 | Missing or invalid CBS business date | A controlled integration error is returned. |
 
 ## 8. Assumptions
 
@@ -115,3 +119,5 @@ The loan simulation feature allows customers to calculate estimated loan install
 - Customer authentication and authorization will be implemented in the extended development phase.
 - Simulation results are estimates and do not represent loan approval.
 - The initial implementation is intended for a controlled testing environment.
+- The business date is managed by the Core Banking System and may differ from the application system date.
+- The CBS business date must be initialized before loan simulation can be performed.

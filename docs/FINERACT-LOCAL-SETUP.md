@@ -51,15 +51,21 @@ Restart the Fineract container.
 
 ## 3. Dummy Data Setup
 
-Import the provided Postman Collection and execute the requests in the following order:
+Import the provided Postman Collection and execute the required requests in the following order:
 
 1. Retrieve available offices.
 2. Verify IDR currency is enabled.
-3. Create a dummy client.
-4. Create a loan product.
-5. Retrieve available loan products.
-6. Calculate loan repayment schedule.
+3. Check the `enable-business-date` configuration.
+4. Enable business date functionality if disabled.
+5. Initialize the business date if not available.
+6. Retrieve and verify the business date.
+7. Create a dummy client.
+8. Create a loan product.
+9. Retrieve customer and loan product details.
+10. Calculate the loan repayment schedule.
 
 Use the generated client and product IDs for loan simulation.
+
+Ensure that customer registration and loan simulation dates are consistent with the CBS business date.
 
 Refer to the Postman Collection for API endpoints, authentication, headers, and request payloads.

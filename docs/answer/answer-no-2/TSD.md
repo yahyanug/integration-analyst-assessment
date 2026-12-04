@@ -74,6 +74,7 @@ flowchart LR
 |---|---|---|
 | GET | `/clients/{clientId}` | Retrieve customer information |
 | GET | `/loanproducts/{productId}` | Retrieve loan product configuration |
+| GET | `/businessdate` | Retrieve CBS business date |
 | POST | `/loans?command=calculateLoanSchedule` | Calculate loan repayment schedule |
 
 External requests use Basic Authentication and the configured Fineract tenant identifier.
@@ -90,8 +91,8 @@ sequenceDiagram
 
     C->>A: Loan simulation request
     A->>A: Request validation
-
     A->>S: Process simulation
+
     S->>I: Retrieve customer
     I->>F: GET /clients/{clientId}
     F-->>I: Customer information
@@ -104,20 +105,26 @@ sequenceDiagram
     F-->>I: Product configuration
     I-->>S: Product configuration
 
-    S->>S: Validate product, amount and tenor
+    S->>S: Validate product configuration, amount and tenor
 
-    alt Business validation successful
-        S->>I: Calculate loan schedule
-        I->>F: POST /loans?command=calculateLoanSchedule
-        F-->>I: Repayment schedule
-        I-->>S: Mapped simulation result
-        S-->>A: Simulation response
-        A-->>C: HTTP 200 OK
-    else Business validation failed
-        S-->>A: Business exception
-        A-->>C: Standardized error response
-    end
+    S->>I: Retrieve business date
+    I->>F: GET /businessdate
+    F-->>I: Business date information
+    I-->>S: Business date
+
+    S->>S: Validate product availability and business date
+
+    S->>I: Calculate loan schedule
+    I->>F: POST /loans?command=calculateLoanSchedule
+    F-->>I: Repayment schedule
+    I-->>S: Mapped simulation result
+
+    S-->>A: Simulation response
+    A-->>C: HTTP 200 OK
+
+    Note over A,F: Validation and integration failures are handled by the exception handling and resilience layers.
 ```
+
 
 Integration failures are handled by the resilience and exception handling layers.
 
@@ -141,9 +148,21 @@ Integration failures are handled by the resilience and exception handling layers
 
 Invalid requests must be rejected before performing unnecessary external API calls.
 
-## 7. Resilience Strategy
+## 7. Business Date Management
 
-### 7.1 Timeout
+The application retrieves the current business date from Apache Fineract before calculating a loan simulation.
+
+- Select the date with type `BUSINESS_DATE`.
+- Use the same business date for the submission and expected disbursement dates.
+- Do not use the application system date as a fallback.
+- Return HTTP 502 with `CBS_INTEGRATION_ERROR` if the business date is missing or invalid.
+- Apply the configured timeout, retry, circuit breaker, and rate limiting policies to the business date API.
+- Do not retry successful HTTP responses containing missing or invalid business date data.
+- The application must not modify the CBS business date.
+
+## 8. Resilience Strategy
+
+### 8.1 Timeout
 
 Configure connection timeout, read timeout, and an overall request deadline to prevent indefinite waiting.
 
@@ -157,7 +176,7 @@ Initial configuration:
 
 All values are configurable and must be adjusted based on integration testing.
 
-### 7.2 Retry
+### 8.2 Retry
 
 Retry is applied only to temporary failures and operations that are safe to repeat.
 
@@ -188,7 +207,7 @@ Retries must respect the overall request deadline.
 
 Feign's independent retry mechanism must be disabled to avoid duplicate retry layers.
 
-### 7.3 Circuit Breaker
+### 8.3 Circuit Breaker
 
 The circuit breaker prevents repeated requests to an unavailable Core Banking System.
 
@@ -205,19 +224,19 @@ Only relevant integration failures are included in the circuit breaker failure r
 
 Requests rejected by an open circuit breaker return a controlled HTTP 503 response.
 
-### 7.4 Rate Limiting
+### 8.4 Rate Limiting
 
 Apply a configurable outbound rate limit to protect the Core Banking System from excessive requests.
 
 The initial implementation uses instance-level rate limiting. Distributed rate limiting may be introduced in the extended development phase.
 
-### 7.5 Fallback Strategy
+### 8.5 Fallback Strategy
 
 The system must not return fabricated or outdated financial calculation results when the Core Banking System is unavailable.
 
 Return a standardized integration error when recovery attempts are exhausted.
 
-## 8. Idempotency Strategy
+## 9. Idempotency Strategy
 
 Loan simulation is a read-only business operation, even though it uses the HTTP POST method.
 
@@ -233,7 +252,7 @@ Identical requests may produce different results if the loan product configurati
 
 Persistent idempotency will be introduced for operations that modify business data, such as customer registration and loan application.
 
-## 9. Error Handling
+## 10. Error Handling
 
 | HTTP Status | Error Code |
 |---|---|
@@ -260,7 +279,7 @@ Known CBS business errors are mapped to appropriate business error codes. Extern
 
 Sensitive external error details must not be exposed to API consumers.
 
-## 10. Observability
+## 11. Observability
 
 ### Logging
 
@@ -286,7 +305,7 @@ Use Spring Boot Actuator and Micrometer for health checks and metrics.
 
 Application liveness must not depend directly on CBS availability.
 
-## 11. Security
+## 12. Security
 
 - Store credentials using environment variables or external configuration.
 - Use HTTPS for external system communication.
@@ -300,7 +319,7 @@ Authentication and customer-level authorization will be implemented in the exten
 
 The initial API must not be exposed publicly as a production customer-facing service.
 
-## 12. Performance and Data Integrity
+## 13. Performance and Data Integrity
 
 - Reuse HTTP connections through connection pooling.
 - Perform early request and business validation.
@@ -314,7 +333,7 @@ The initial API must not be exposed publicly as a production customer-facing ser
 - Return the actual repayment schedule instead of recalculating it locally.
 - Use a simulation date consistent with the CBS business date.
 
-## 13. Technical Assumptions
+## 14. Technical Assumptions
 
 - Loan simulation is processed synchronously.
 - No application database is required.

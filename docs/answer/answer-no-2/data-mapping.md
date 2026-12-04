@@ -81,7 +81,55 @@ Only required customer information is processed. Personal information unrelated 
 - The initial implementation supports IDR, monthly repayments, fixed interest rates, and single-disbursement products.
 - Unsupported product configurations must be rejected.
 
-## 6. Fineract Request Mapping
+## 6. Business Date Mapping
+
+**Endpoint:** `GET /businessdate`
+
+### Fineract Response
+
+```json
+[
+  {
+    "description": "Business Date",
+    "type": "BUSINESS_DATE",
+    "date": [2026, 12, 5]
+  },
+  {
+    "description": "Close of Business Date",
+    "type": "COB_DATE",
+    "date": [2026, 12, 4]
+  }
+]
+```
+
+### Field Mapping
+
+| Source Field | Internal Field | Java Type |
+|---|---|---|
+| type | type | String |
+| date | businessDate | LocalDate |
+
+### Transformation Rules
+
+- Select the object with type `BUSINESS_DATE`.
+- Convert the date array into LocalDate.
+- Format the date as `yyyy-MM-dd` when constructing the loan simulation request.
+- Ignore `COB_DATE`.
+- Reject missing, duplicate, or invalid business date values.
+- Do not use the application system date as a fallback.
+
+### Target Mapping
+
+| Source | Target Field | Example |
+|---|---|---|
+| businessDate | submittedOnDate | 2026-12-05 |
+| businessDate | expectedDisbursementDate | 2026-12-05 |
+
+### Error Mapping
+
+Missing or invalid business date values must return HTTP 502 with error code `CBS_INTEGRATION_ERROR`.
+
+## 7. Fineract Request Mapping
 
 | Target Field | Source | Transformation |
 |---|---|---|
@@ -132,9 +180,9 @@ Only required customer information is processed. Personal information unrelated 
 
 The dates above are examples from local integration testing and must not be hardcoded in the application.
 
-## 7. Application Response Mapping
+## 8. Application Response Mapping
 
-### 7.1. Loan Summary
+### 8.1. Loan Summary
 
 | Source Field | Target Field | Java Type |
 |---|---|---|
@@ -151,7 +199,7 @@ The dates above are examples from local integration testing and must not be hard
 | First repayment installment amount | monthlyInstallment | BigDecimal |
 | periods | repaymentSchedule | List |
 
-### 7.2. Repayment Schedule
+### 8.2. Repayment Schedule
 
 | Fineract Field | Target Field | Java Type |
 |---|---|---|
@@ -164,7 +212,7 @@ The dates above are examples from local integration testing and must not be hard
 | totalDueForPeriod | installmentAmount | BigDecimal |
 | principalLoanBalanceOutstanding | remainingPrincipal | BigDecimal |
 
-### 7.3. Example Response
+### 8.3. Example Response
 
 ```json
 {
