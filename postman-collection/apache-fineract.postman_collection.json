@@ -41,7 +41,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 227,\r\n  \"productId\": 7,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 10,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-05-25\",\r\n  \"submittedOnDate\": \"2026-05-25\",\r\n  \"transactionProcessingStrategyCode\": \"creocore-strategy\"\r\n}",
+          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 1,\r\n  \"productId\": 1,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 12,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-12-04\",\r\n  \"submittedOnDate\": \"2026-12-04\",\r\n  \"transactionProcessingStrategyCode\": \"mifos-standard-strategy\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -49,13 +49,12 @@
           }
         },
         "url": {
-          "raw": "https://demo.mifos.io/fineract-provider/api/v1/loans?command=calculateLoanSchedule",
+          "raw": "https://localhost:8443/fineract-provider/api/v1/loans?command=calculateLoanSchedule",
           "protocol": "https",
           "host": [
-            "demo",
-            "mifos",
-            "io"
+            "localhost"
           ],
+          "port": "8443",
           "path": [
             "fineract-provider",
             "api",
@@ -291,6 +290,366 @@
             "api",
             "v1",
             "loanproducts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06-get-client-detail",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 227,\r\n  \"productId\": 7,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 10,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-05-25\",\r\n  \"submittedOnDate\": \"2026-05-25\",\r\n  \"transactionProcessingStrategyCode\": \"creocore-strategy\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:8443/fineract-provider/api/v1/clients/1",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "8443",
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "clients",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07-get-loan-product-detail",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 227,\r\n  \"productId\": 7,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 10,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-05-25\",\r\n  \"submittedOnDate\": \"2026-05-25\",\r\n  \"transactionProcessingStrategyCode\": \"creocore-strategy\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:8443/fineract-provider/api/v1/loanproducts/1",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "8443",
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "loanproducts",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08-get-business-date",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 227,\r\n  \"productId\": 7,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 10,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-05-25\",\r\n  \"submittedOnDate\": \"2026-05-25\",\r\n  \"transactionProcessingStrategyCode\": \"creocore-strategy\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:8443/fineract-provider/api/v1/businessdate",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "8443",
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "businessdate"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09-get-business-date-config",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 227,\r\n  \"productId\": 7,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 10,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-05-25\",\r\n  \"submittedOnDate\": \"2026-05-25\",\r\n  \"transactionProcessingStrategyCode\": \"creocore-strategy\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:8443/fineract-provider/api/v1/configurations/name/enable-business-date",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "8443",
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "configurations",
+            "name",
+            "enable-business-date"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10-enable-business-date",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"enabled\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:8443/fineract-provider/api/v1/configurations/name/enable-business-date",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "8443",
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "configurations",
+            "name",
+            "enable-business-date"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11-initialize-business-date",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"type\": \"BUSINESS_DATE\",\r\n  \"date\": \"2026-12-05\",\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:8443/fineract-provider/api/v1/businessdate",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "8443",
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "businessdate"
           ]
         }
       },

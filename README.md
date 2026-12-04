@@ -11,7 +11,7 @@ Online Lending API integration using Spring Boot and Apache Fineract as an exter
 
 | Document | Description |
 |---|---|
-| [Architecture Analysis](docs/ARCHITECTURE-ANALYSIS.md) | Question 1 |
+| [Architecture Analysis](docs/answer/Answer-No_1-Architecture-Analysis.docx)
 | [Functional Specification](docs/answer/answer-no-2/FSD.md) | Functional and non-functional requirements |
 | [Technical Specification](docs/answer/answer-no-2/TSD.md) | Technical design and integration flow |
 | [Data Mapping](docs/answer/answer-no-2/data-mapping.md) | Request, response, and error mapping |
