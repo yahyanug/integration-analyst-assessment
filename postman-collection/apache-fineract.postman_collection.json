@@ -1,0 +1,300 @@
+{
+  "info": {
+    "_postman_id": "65913cdd-a75f-48dc-a19f-b8ec17e58a3b",
+    "name": "Apache Fineract",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "10618024"
+  },
+  "item": [
+    {
+      "name": "05-calculate-loan-schedule",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 227,\r\n  \"productId\": 7,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 10,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-05-25\",\r\n  \"submittedOnDate\": \"2026-05-25\",\r\n  \"transactionProcessingStrategyCode\": \"creocore-strategy\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://demo.mifos.io/fineract-provider/api/v1/loans?command=calculateLoanSchedule",
+          "protocol": "https",
+          "host": [
+            "demo",
+            "mifos",
+            "io"
+          ],
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "loans"
+          ],
+          "query": [
+            {
+              "key": "command",
+              "value": "calculateLoanSchedule"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "01-currency",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://localhost:8443/fineract-provider/api/v1/currencies?fields=selectedCurrencyOptions",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "8443",
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "currencies"
+          ],
+          "query": [
+            {
+              "key": "fields",
+              "value": "selectedCurrencyOptions"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02-create-new-client",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"officeId\": 1,\r\n  \"firstname\": \"Yahya\",\r\n  \"lastname\": \"Nugroho\",\r\n  \"externalId\": \"ASSESSMENT-CLIENT-001\",\r\n  \"legalFormId\": 1,\r\n  \"active\": true,\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"activationDate\": \"2026-12-04\",\r\n  \"submittedOnDate\": \"2026-12-04\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:8443/fineract-provider/api/v1/clients",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "8443",
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "clients"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03-create-loan-product",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Personal Loan\",\r\n  \"shortName\": \"PLO\",\r\n  \"description\": \"Personal loan product for online lending assessment\",\r\n  \"currencyCode\": \"IDR\",\r\n  \"digitsAfterDecimal\": 2,\r\n  \"inMultiplesOf\": 0,\r\n  \"principal\": 5000000,\r\n  \"minPrincipal\": 1000000,\r\n  \"maxPrincipal\": 20000000,\r\n  \"numberOfRepayments\": 12,\r\n  \"minNumberOfRepayments\": 3,\r\n  \"maxNumberOfRepayments\": 24,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 12,\r\n  \"interestRateFrequencyType\": 3,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"transactionProcessingStrategyCode\": \"mifos-standard-strategy\",\r\n  \"daysInMonthType\": 1,\r\n  \"daysInYearType\": 1,\r\n  \"isInterestRecalculationEnabled\": false,\r\n  \"includeInBorrowerCycle\": false,\r\n  \"useBorrowerCycle\": false,\r\n  \"multiDisburseLoan\": false,\r\n  \"accountingRule\": 1,\r\n  \"loanScheduleType\": \"CUMULATIVE\",\r\n  \"charges\": [],\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:8443/fineract-provider/api/v1/loanproducts",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "8443",
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "loanproducts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04-get-loan-product",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "mifos",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "password",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Fineract-Platform-TenantId",
+            "value": "default"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://localhost:8443/fineract-provider/api/v1/loanproducts",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "8443",
+          "path": [
+            "fineract-provider",
+            "api",
+            "v1",
+            "loanproducts"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
