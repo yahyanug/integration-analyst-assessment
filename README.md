@@ -3,6 +3,7 @@
 Online Lending API integration using Spring Boot and Apache Fineract as an external Core Banking System (CBS).
 
 ## Local Environment Setup
+Pull Official repository - github.com/apache/fineract
 
 Follow the [Apache Fineract Setup Guide](docs/FINERACT-LOCAL-SETUP.md).
 
