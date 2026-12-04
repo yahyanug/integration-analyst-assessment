@@ -1,0 +1,552 @@
+openapi: 3.1.0
+info:
+  title: Online Lending API
+  version: 1.0.0
+  description: 'Synchronous loan simulation integrated with Apache Fineract. No loan application
+    or financial transaction is created. This API is intended for assessment and local testing.'
+servers:
+- url: http://localhost:8080
+  description: Proposed local Spring Boot server
+tags:
+- name: Loans
+  description: Loan simulation operations
+paths:
+  /api/v1/loans/simulation:
+    post:
+      tags:
+      - Loans
+      summary: Calculate loan simulation
+      operationId: simulateLoan
+      description: Validates the customer and product, checks the requested amount and tenor against product
+        configuration, and retrieves the estimated repayment schedule from the CBS. Identical requests may
+        return different results when product settings or business date change. No persistent idempotency key
+        is required.
+      parameters:
+      - name: X-Correlation-ID
+        in: header
+        required: false
+        description: Optional request tracing identifier. Generate a new ID when absent or invalid.
+        schema:
+          $ref: '#/components/schemas/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoanSimulationRequest'
+            example:
+              customerId: 1
+              productId: 1
+              amount: 5000000
+              tenorMonths: 12
+      responses:
+        '200':
+          description: Loan simulation calculated successfully. No loan application is created.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanSimulationResponse'
+              examples:
+                personalLoan:
+                  summary: Actual local CBS calculation for a 12-month loan on 2026-12-04
+                  value:
+                    code: SUCCESS
+                    message: Loan simulation calculated successfully
+                    data:
+                      productId: 1
+                      productName: Personal Loan
+                      currency: IDR
+                      loanAmount: 5000000.0
+                      tenorMonths: 12
+                      loanTermInDays: 365
+                      annualInterestRate: 12
+                      totalInterest: 330927.33
+                      totalFees: 0.0
+                      totalRepayment: 5330927.33
+                      monthlyInstallment: 444243.94
+                      repaymentSchedule:
+                      - installmentNumber: 1
+                        dueDate: '2027-01-04'
+                        principal: 394243.94
+                        interest: 50000.0
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 4605756.06
+                      - installmentNumber: 2
+                        dueDate: '2027-02-04'
+                        principal: 398186.38
+                        interest: 46057.56
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 4207569.68
+                      - installmentNumber: 3
+                        dueDate: '2027-03-04'
+                        principal: 402168.24
+                        interest: 42075.7
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 3805401.44
+                      - installmentNumber: 4
+                        dueDate: '2027-04-04'
+                        principal: 406189.93
+                        interest: 38054.01
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 3399211.51
+                      - installmentNumber: 5
+                        dueDate: '2027-05-04'
+                        principal: 410251.82
+                        interest: 33992.12
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 2988959.69
+                      - installmentNumber: 6
+                        dueDate: '2027-06-04'
+                        principal: 414354.34
+                        interest: 29889.6
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 2574605.35
+                      - installmentNumber: 7
+                        dueDate: '2027-07-04'
+                        principal: 418497.89
+                        interest: 25746.05
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 2156107.46
+                      - installmentNumber: 8
+                        dueDate: '2027-08-04'
+                        principal: 422682.87
+                        interest: 21561.07
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 1733424.59
+                      - installmentNumber: 9
+                        dueDate: '2027-09-04'
+                        principal: 426909.69
+                        interest: 17334.25
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 1306514.9
+                      - installmentNumber: 10
+                        dueDate: '2027-10-04'
+                        principal: 431178.79
+                        interest: 13065.15
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 875336.11
+                      - installmentNumber: 11
+                        dueDate: '2027-11-04'
+                        principal: 435490.58
+                        interest: 8753.36
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.94
+                        remainingPrincipal: 439845.53
+                      - installmentNumber: 12
+                        dueDate: '2027-12-04'
+                        principal: 439845.53
+                        interest: 4398.46
+                        fees: 0.0
+                        penalties: 0.0
+                        installmentAmount: 444243.99
+                        remainingPrincipal: 0.0
+        '400':
+          description: Invalid request.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - type: object
+                  properties:
+                    code:
+                      enum:
+                      - INVALID_REQUEST
+              examples:
+                INVALID_REQUEST:
+                  value:
+                    code: INVALID_REQUEST
+                    message: Invalid or missing request parameters
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+        '404':
+          description: Customer or loan product not found.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - type: object
+                  properties:
+                    code:
+                      enum:
+                      - CUSTOMER_NOT_FOUND
+                      - LOAN_PRODUCT_NOT_FOUND
+              examples:
+                CUSTOMER_NOT_FOUND:
+                  value:
+                    code: CUSTOMER_NOT_FOUND
+                    message: Customer does not exist
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+                LOAN_PRODUCT_NOT_FOUND:
+                  value:
+                    code: LOAN_PRODUCT_NOT_FOUND
+                    message: Loan product does not exist
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+        '422':
+          description: Business validation failed.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - type: object
+                  properties:
+                    code:
+                      enum:
+                      - CUSTOMER_INACTIVE
+                      - LOAN_PRODUCT_UNAVAILABLE
+                      - INVALID_LOAN_AMOUNT
+                      - INVALID_LOAN_TENOR
+                      - LOAN_SIMULATION_REJECTED
+              examples:
+                CUSTOMER_INACTIVE:
+                  value:
+                    code: CUSTOMER_INACTIVE
+                    message: Customer is inactive
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+                LOAN_PRODUCT_UNAVAILABLE:
+                  value:
+                    code: LOAN_PRODUCT_UNAVAILABLE
+                    message: Loan product is unavailable or unsupported
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+                INVALID_LOAN_AMOUNT:
+                  value:
+                    code: INVALID_LOAN_AMOUNT
+                    message: Loan amount is outside the allowed product limits
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+                    errors:
+                    - field: amount
+                      message: Loan amount must be between 1000000 and 20000000
+                INVALID_LOAN_TENOR:
+                  value:
+                    code: INVALID_LOAN_TENOR
+                    message: Loan tenor is outside the allowed product limits
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+                LOAN_SIMULATION_REJECTED:
+                  value:
+                    code: LOAN_SIMULATION_REJECTED
+                    message: Loan simulation was rejected by the core banking system
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+        '500':
+          description: Unexpected application error.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - type: object
+                  properties:
+                    code:
+                      enum:
+                      - INTERNAL_SERVER_ERROR
+              examples:
+                INTERNAL_SERVER_ERROR:
+                  value:
+                    code: INTERNAL_SERVER_ERROR
+                    message: An unexpected error occurred
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+        '502':
+          description: Unexpected CBS response or integration configuration failure.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - type: object
+                  properties:
+                    code:
+                      enum:
+                      - CBS_INTEGRATION_ERROR
+              examples:
+                CBS_INTEGRATION_ERROR:
+                  value:
+                    code: CBS_INTEGRATION_ERROR
+                    message: Core banking integration failed
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+        '503':
+          description: CBS unavailable, circuit open, or outbound rate limit reached.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - type: object
+                  properties:
+                    code:
+                      enum:
+                      - CBS_UNAVAILABLE
+                      - CBS_CIRCUIT_OPEN
+                      - CBS_RATE_LIMITED
+              examples:
+                CBS_UNAVAILABLE:
+                  value:
+                    code: CBS_UNAVAILABLE
+                    message: Core banking system is unavailable
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+                CBS_CIRCUIT_OPEN:
+                  value:
+                    code: CBS_CIRCUIT_OPEN
+                    message: Core banking integration is temporarily unavailable
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+                CBS_RATE_LIMITED:
+                  value:
+                    code: CBS_RATE_LIMITED
+                    message: Core banking request limit reached
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+        '504':
+          description: CBS request timeout or overall deadline exceeded.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ErrorResponse'
+                - type: object
+                  properties:
+                    code:
+                      enum:
+                      - CBS_TIMEOUT
+              examples:
+                CBS_TIMEOUT:
+                  value:
+                    code: CBS_TIMEOUT
+                    message: Core banking request timed out
+                    correlationId: 550e8400-e29b-41d4-a716-446655440000
+components:
+  headers:
+    CorrelationId:
+      description: Request tracing identifier; matches the error body correlationId when present.
+      required: true
+      schema:
+        $ref: '#/components/schemas/CorrelationId'
+  schemas:
+    CorrelationId:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: ^[A-Za-z0-9._-]+$
+    Money:
+      type: number
+      minimum: 0
+      description: Monetary value in the product currency. Process using BigDecimal.
+    LoanSimulationRequest:
+      type: object
+      required:
+      - customerId
+      - productId
+      - amount
+      - tenorMonths
+      properties:
+        customerId:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          description: Existing Fineract client ID for assessment purposes.
+        productId:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+          description: Existing Fineract loan product ID.
+        amount:
+          type: number
+          exclusiveMinimum: 0
+          description: Product-specific amount limits and decimal precision are validated against CBS configuration.
+        tenorMonths:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 2147483647
+          description: Product-specific tenor limits are validated against CBS configuration.
+      additionalProperties: false
+    RepaymentInstallment:
+      type: object
+      required:
+      - installmentNumber
+      - dueDate
+      - principal
+      - interest
+      - fees
+      - penalties
+      - installmentAmount
+      - remainingPrincipal
+      properties:
+        installmentNumber:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 2147483647
+        dueDate:
+          type: string
+          format: date
+        principal:
+          $ref: '#/components/schemas/Money'
+        interest:
+          $ref: '#/components/schemas/Money'
+        fees:
+          $ref: '#/components/schemas/Money'
+        penalties:
+          $ref: '#/components/schemas/Money'
+        installmentAmount:
+          $ref: '#/components/schemas/Money'
+        remainingPrincipal:
+          $ref: '#/components/schemas/Money'
+    LoanSimulationData:
+      type: object
+      required:
+      - productId
+      - productName
+      - currency
+      - loanAmount
+      - tenorMonths
+      - loanTermInDays
+      - annualInterestRate
+      - totalInterest
+      - totalFees
+      - totalRepayment
+      - monthlyInstallment
+      - repaymentSchedule
+      properties:
+        productId:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 9223372036854775807
+        productName:
+          type: string
+        currency:
+          type: string
+          const: IDR
+        loanAmount:
+          $ref: '#/components/schemas/Money'
+        tenorMonths:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 2147483647
+        loanTermInDays:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 2147483647
+        annualInterestRate:
+          type: number
+          minimum: 0
+          description: Annual interest rate expressed as a percentage; 12 means 12% per year.
+        totalInterest:
+          $ref: '#/components/schemas/Money'
+        totalFees:
+          $ref: '#/components/schemas/Money'
+        totalRepayment:
+          $ref: '#/components/schemas/Money'
+        monthlyInstallment:
+          $ref: '#/components/schemas/Money'
+          description: First repayment installment amount. Later installments may differ due to rounding or
+            schedule adjustments.
+        repaymentSchedule:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/RepaymentInstallment'
+    LoanSimulationResponse:
+      type: object
+      required:
+      - code
+      - message
+      - data
+      properties:
+        code:
+          type: string
+          const: SUCCESS
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/LoanSimulationData'
+    FieldError:
+      type: object
+      required:
+      - field
+      - message
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+    ErrorResponse:
+      type: object
+      required:
+      - code
+      - message
+      - correlationId
+      properties:
+        code:
+          type: string
+          enum:
+          - INVALID_REQUEST
+          - CUSTOMER_NOT_FOUND
+          - LOAN_PRODUCT_NOT_FOUND
+          - CUSTOMER_INACTIVE
+          - LOAN_PRODUCT_UNAVAILABLE
+          - INVALID_LOAN_AMOUNT
+          - INVALID_LOAN_TENOR
+          - LOAN_SIMULATION_REJECTED
+          - INTERNAL_SERVER_ERROR
+          - CBS_INTEGRATION_ERROR
+          - CBS_UNAVAILABLE
+          - CBS_CIRCUIT_OPEN
+          - CBS_RATE_LIMITED
+          - CBS_TIMEOUT
+        message:
+          type: string
+        correlationId:
+          $ref: '#/components/schemas/CorrelationId'
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+          description: Optional field-level validation details.
