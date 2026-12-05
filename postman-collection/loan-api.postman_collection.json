@@ -1,0 +1,78 @@
+{
+  "info": {
+    "name": "Loan API",
+    "description": "Calculate a loan repayment schedule through the local Spring Boot application.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "loanApiBaseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "loanCustomerId",
+      "value": "1"
+    },
+    {
+      "key": "loanProductId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Calculate repayment schedule",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": 5000000,\n  \"tenorMonths\": 12\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+          "host": [
+            "{{loanApiBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "loans",
+            "calculate-repayment-schedule"
+          ]
+        },
+        "description": "Set loanCustomerId and loanProductId to records from the application's configured Fineract tenant."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Returns a repayment schedule\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.code).to.equal(\"SUCCESS\");",
+              "  pm.expect(body.data.repaymentSchedule).to.be.an(\"array\");",
+              "  pm.expect(body.data.repaymentSchedule.length).to.be.greaterThan(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}
