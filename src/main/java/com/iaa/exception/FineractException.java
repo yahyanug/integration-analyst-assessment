@@ -13,6 +13,7 @@ public final class FineractException extends LoanException {
         TRANSIENT(true, true),
         UPSTREAM_FAILURE(false, true),
         LOCAL(false, false),
+        DEADLINE(false, false),
         INTEGRATION_CONFIGURATION(false, false);
 
         private final boolean retryable;
@@ -31,6 +32,11 @@ public final class FineractException extends LoanException {
         super(code);
         this.kind = kind;
         this.upstreamStatus = upstreamStatus;
+    }
+
+    public FineractException(ErrorCode code, Kind kind, int upstreamStatus, Throwable cause) {
+        this(code, kind, upstreamStatus);
+        initCause(cause);
     }
 
     public FineractException(ErrorCode code, boolean retryable, int upstreamStatus) {

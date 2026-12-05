@@ -6,6 +6,7 @@ import com.iaa.dto.LoanScheduleData;
 import com.iaa.dto.request.LoanRequest;
 import com.iaa.dto.response.LoanResponse;
 import com.iaa.dto.RepaymentInstallment;
+import com.iaa.dto.fineract.FineractProduct;
 import com.iaa.dto.fineract.FineractSchedule;
 import com.iaa.dto.fineract.FineractScheduleRequest;
 import com.iaa.feign.FineractClient;
@@ -33,10 +34,15 @@ public class LoanService {
 
     public LoanResponse calculateRepaymentSchedule(LoanRequest request) {
         LoanRequestDeadlineService deadline = new LoanRequestDeadlineService(properties.getRequestDeadline());
+        validator.repaymentPeriodLimit(request.getTenorMonths(), properties.getMaxRepaymentPeriods());
         gateway.execute(Operation.CUSTOMER, deadline,
                 options -> validator.customer(client.customer(request.getCustomerId(), options), request.getCustomerId()));
-        LoanProduct product = gateway.execute(Operation.PRODUCT, deadline, options ->
-                validator.product(mapper.toProduct(client.product(request.getProductId(), options)), request.getProductId()));
+        LoanProduct product = gateway.execute(Operation.PRODUCT, deadline, options -> {
+            FineractProduct response = client.product(request.getProductId(), options);
+            LoanProduct validated = validator.product(mapper.toProduct(response), request.getProductId());
+            validator.productCurrency(response.getCurrency());
+            return validated;
+        });
         validator.amountAndTenor(request, product);
         LocalDate businessDate = gateway.execute(Operation.BUSINESS_DATE, deadline,
                 options -> validator.businessDate(client.businessDates(options)));

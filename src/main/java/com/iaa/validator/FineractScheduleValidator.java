@@ -28,15 +28,18 @@ public class FineractScheduleValidator {
                 && nonNegative(schedule.getTotalPenaltyChargesCharged()) && nonNegative(schedule.getTotalRepaymentExpected())
                 && schedule.getPeriods() != null);
 
-        List<FineractSchedulePeriod> repayments = new ArrayList<>();
+        List<FineractSchedulePeriod> periods = schedule.getPeriods();
+        int tenor = request.getTenorMonths();
+        requireCbs(periods.size() >= tenor && periods.size() <= (long) tenor + 1);
+        List<FineractSchedulePeriod> repayments = new ArrayList<>(tenor);
         BigDecimal balance = request.getAmount();
         BigDecimal interest = BigDecimal.ZERO;
         BigDecimal fees = BigDecimal.ZERO;
         BigDecimal penalties = BigDecimal.ZERO;
         LocalDate previousDate = businessDate;
 
-        for (int index = 0; index < schedule.getPeriods().size(); index++) {
-            FineractSchedulePeriod row = schedule.getPeriods().get(index);
+        for (int index = 0; index < periods.size(); index++) {
+            FineractSchedulePeriod row = periods.get(index);
             requireCbs(row != null);
             if (row.getPeriod() == null || row.getPeriod() == 0) {
                 requireCbs(index == 0 && businessDate.equals(row.getDueDate()) && equal(row.getPrincipalDisbursed(), balance)
@@ -62,7 +65,7 @@ public class FineractScheduleValidator {
             repayments.add(row);
         }
         BigDecimal expected = request.getAmount().add(interest).add(fees).add(penalties);
-        requireCbs(repayments.size() == request.getTenorMonths() && balance.signum() == 0
+        requireCbs(repayments.size() == tenor && balance.signum() == 0
                 && equal(schedule.getTotalInterestCharged(), interest) && equal(schedule.getTotalFeeChargesCharged(), fees)
                 && equal(schedule.getTotalPenaltyChargesCharged(), penalties) && equal(schedule.getTotalRepaymentExpected(), expected));
         return List.copyOf(repayments);

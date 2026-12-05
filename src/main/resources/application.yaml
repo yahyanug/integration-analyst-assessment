@@ -1,13 +1,33 @@
 server:
   port: ${SERVER_PORT:8080}
   shutdown: graceful
+  tomcat:
+    max-connections: ${SERVER_MAX_CONNECTIONS:256}
+    accept-count: ${SERVER_ACCEPT_COUNT:64}
+    connection-timeout: ${SERVER_CONNECTION_TIMEOUT:5s}
+    keep-alive-timeout: ${SERVER_KEEP_ALIVE_TIMEOUT:15s}
+    max-swallow-size: ${SERVER_MAX_SWALLOW_SIZE:16KB}
+    threads:
+      min-spare: ${SERVER_MIN_SPARE_THREADS:8}
+      max: ${SERVER_MAX_THREADS:64}
+      max-queue-capacity: ${SERVER_MAX_QUEUED_REQUESTS:128}
 
 spring:
   application:
     name: integration-analyst-assessment
+  threads:
+    virtual:
+      enabled: false
   lifecycle:
     timeout-per-shutdown-phase: 20s
   jackson:
+    factory:
+      constraints:
+        read:
+          max-nesting-depth: ${JSON_MAX_NESTING_DEPTH:32}
+          max-number-length: ${JSON_MAX_NUMBER_LENGTH:64}
+          max-string-length: ${JSON_MAX_STRING_LENGTH:65536}
+          max-token-count: ${JSON_MAX_TOKEN_COUNT:100000}
     read:
       strict-duplicate-detection: true
     mapper:
@@ -33,6 +53,7 @@ integration:
       acquisition-timeout: ${FINERACT_ACQUISITION_TIMEOUT:500ms}
       max-connections: ${FINERACT_MAX_CONNECTIONS:50}
       max-connections-per-route: ${FINERACT_MAX_CONNECTIONS_PER_ROUTE:20}
+      max-response-bytes: ${FINERACT_MAX_RESPONSE_BYTES:1048576}
     retry:
       max-attempts: ${FINERACT_RETRY_MAX_ATTEMPTS:3}
       initial-delay: ${FINERACT_RETRY_INITIAL_DELAY:200ms}
@@ -44,6 +65,12 @@ integration:
 
 loan:
   request-deadline: ${LOAN_REQUEST_DEADLINE:10s}
+  max-repayment-periods: ${LOAN_MAX_REPAYMENT_PERIODS:600}
+  max-numeric-precision: ${LOAN_MAX_NUMERIC_PRECISION:38}
+  max-numeric-exponent: ${LOAN_MAX_NUMERIC_EXPONENT:100}
+  inbound:
+    max-body-bytes: ${LOAN_INBOUND_MAX_BODY_BYTES:8192}
+    max-concurrent-requests: ${LOAN_INBOUND_MAX_CONCURRENT_REQUESTS:32}
 
 resilience4j:
   circuitbreaker:
@@ -81,6 +108,11 @@ management:
       show-details: never
       probes:
         enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState
   metrics:
     tags:
       application: ${spring.application.name}

@@ -4,6 +4,8 @@ import com.iaa.controller.LoanController;
 import com.iaa.dto.response.ErrorResponse;
 import com.iaa.dto.FieldError;
 import com.iaa.filter.CorrelationIdFilter;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -13,10 +15,19 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tools.jackson.core.exc.StreamConstraintsException;
 
 @Slf4j
 @RestControllerAdvice(assignableTypes = LoanController.class)
 public class LoanExceptionHandler {
+    private final Counter bodyRejections;
+    private final Counter jsonRejections;
+
+    public LoanExceptionHandler(MeterRegistry metrics) {
+        bodyRejections = metrics.counter("loan.inbound.payload.rejections", "reason", "body_size");
+        jsonRejections = metrics.counter("loan.inbound.payload.rejections", "reason", "json_constraints");
+    }
+
     @ExceptionHandler(LoanException.class)
     ResponseEntity<ErrorResponse> loanFailure(LoanException failure) {
         return response(failure.getCode(), failure.getErrors());
@@ -30,8 +41,18 @@ public class LoanExceptionHandler {
         return response(ErrorCode.INVALID_REQUEST, errors);
     }
 
-    @ExceptionHandler({HttpMessageNotReadableException.class, HttpMediaTypeNotSupportedException.class})
-    ResponseEntity<ErrorResponse> malformedRequest() {
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ResponseEntity<ErrorResponse> malformedRequest(HttpMessageNotReadableException failure) {
+        if (failure.contains(BodyLimitExceededException.class)) {
+            bodyRejections.increment();
+        } else if (failure.contains(StreamConstraintsException.class)) {
+            jsonRejections.increment();
+        }
+        return response(ErrorCode.INVALID_REQUEST, List.of());
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    ResponseEntity<ErrorResponse> unsupportedMediaType() {
         return response(ErrorCode.INVALID_REQUEST, List.of());
     }
 

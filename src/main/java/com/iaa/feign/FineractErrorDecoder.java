@@ -1,8 +1,10 @@
 package com.iaa.feign;
 
+import com.iaa.exception.BodyLimitExceededException;
 import com.iaa.exception.ErrorCode;
 import com.iaa.exception.FineractException;
 import com.iaa.exception.FineractException.Kind;
+import com.iaa.util.BodyLimitInputStream;
 import feign.Response;
 import feign.codec.ErrorDecoder;
 import java.io.EOFException;
@@ -13,6 +15,8 @@ import org.apache.hc.core5.http.ConnectionClosedException;
 import org.apache.hc.core5.http.MalformedChunkCodingException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.exc.JacksonIOException;
+import tools.jackson.core.exc.StreamConstraintsException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -32,6 +36,7 @@ public final class FineractErrorDecoder implements ErrorDecoder {
     public FineractErrorDecoder(ObjectMapper mapper) {
         errorReader = mapper.reader()
                 .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+                .without(StreamReadFeature.AUTO_CLOSE_SOURCE)
                 .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     }
 
@@ -59,12 +64,14 @@ public final class FineractErrorDecoder implements ErrorDecoder {
         JsonNode error;
         try {
             error = readError(response.body());
+        } catch (BodyLimitExceededException | StreamConstraintsException failure) {
+            return new FineractException(ErrorCode.CBS_INTEGRATION_ERROR, Kind.MALFORMED_RESPONSE, status, failure);
         } catch (SocketTimeoutException failure) {
-            return new FineractException(ErrorCode.CBS_TIMEOUT, Kind.UPSTREAM_FAILURE, status);
+            return new FineractException(ErrorCode.CBS_TIMEOUT, Kind.UPSTREAM_FAILURE, status, failure);
         } catch (ConnectionClosedException | MalformedChunkCodingException | EOFException | ZipException failure) {
-            return integrationFailure(Kind.MALFORMED_RESPONSE, status);
+            return new FineractException(ErrorCode.CBS_INTEGRATION_ERROR, Kind.MALFORMED_RESPONSE, status, failure);
         } catch (IOException failure) {
-            return new FineractException(ErrorCode.CBS_UNAVAILABLE, Kind.UPSTREAM_FAILURE, status);
+            return new FineractException(ErrorCode.CBS_UNAVAILABLE, Kind.UPSTREAM_FAILURE, status, failure);
         }
         if (error == null) {
             return integrationFailure(status == 403 ? Kind.AUTHENTICATION : Kind.MALFORMED_RESPONSE, status);
@@ -87,16 +94,15 @@ public final class FineractErrorDecoder implements ErrorDecoder {
     }
 
     private JsonNode readError(Response.Body body) throws IOException {
-        if (body == null || (body.length() != null && body.length() > MAX_ERROR_BODY_BYTES)) {
+        if (body == null) {
             return null;
+        }
+        if (body.length() != null && body.length() > MAX_ERROR_BODY_BYTES) {
+            throw new BodyLimitExceededException();
         }
         try {
             // Feign closes the response body after error decoding.
-            byte[] bytes = body.asInputStream().readNBytes(MAX_ERROR_BODY_BYTES + 1);
-            if (bytes.length == 0 || bytes.length > MAX_ERROR_BODY_BYTES) {
-                return null;
-            }
-            JsonNode error = errorReader.readTree(bytes);
+            JsonNode error = errorReader.readTree(new BodyLimitInputStream(body.asInputStream(), MAX_ERROR_BODY_BYTES));
             if (error == null || !error.isObject() || code(error) == null) {
                 return null;
             }
@@ -112,6 +118,10 @@ public final class FineractErrorDecoder implements ErrorDecoder {
                 }
             }
             return error;
+        } catch (JacksonIOException failure) {
+            throw failure.getCause();
+        } catch (StreamConstraintsException failure) {
+            throw failure;
         } catch (JacksonException failure) {
             return null;
         }

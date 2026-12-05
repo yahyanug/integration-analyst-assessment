@@ -3,6 +3,7 @@ package com.iaa.validator;
 import com.iaa.domain.LoanProduct;
 import com.iaa.dto.fineract.FineractBusinessDate;
 import com.iaa.dto.fineract.FineractClientData;
+import com.iaa.dto.fineract.FineractCurrency;
 import com.iaa.dto.request.LoanRequest;
 import com.iaa.exception.ErrorCode;
 import com.iaa.exception.FineractException;
@@ -61,6 +62,24 @@ public class LoanValidator {
             throw new LoanException(ErrorCode.LOAN_PRODUCT_UNAVAILABLE);
         }
         return product;
+    }
+
+    public void productCurrency(FineractCurrency currency) {
+        Integer multiple = currency.getInMultiplesOf();
+        if (multiple != null) {
+            requireCbs(multiple >= 0);
+            // Fineract Money rounds positive amounts in zero-decimal currencies configured with a multiple.
+            if (currency.getDecimalPlaces() == 0 && multiple > 1) {
+                throw new LoanException(ErrorCode.LOAN_PRODUCT_UNAVAILABLE);
+            }
+        }
+    }
+
+    public void repaymentPeriodLimit(int tenorMonths, int maxRepaymentPeriods) {
+        if (tenorMonths > maxRepaymentPeriods) {
+            throw new LoanException(ErrorCode.INVALID_LOAN_TENOR, "tenorMonths",
+                    "Loan tenor exceeds the supported limit of " + maxRepaymentPeriods + " months");
+        }
     }
 
     public void amountAndTenor(LoanRequest request, LoanProduct product) {
