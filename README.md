@@ -136,7 +136,7 @@ Default local CBS API:
 https://localhost:8443/fineract-provider/api/v1
 ```
 
-Apache Fineract is deployed separately and is treated as an external system. This project does not require modifications to its source code.
+Start Apache Fineract separately from the lending API. Use an active customer, an eligible loan product, and a valid `BUSINESS_DATE` in the configured tenant.
 
 ## 8. Environment Configuration
 
@@ -161,7 +161,7 @@ Configure the required environment variables according to the local CBS environm
 | LOAN_REQUEST_DEADLINE | Overall request deadline |
 | FINERACT_CONNECT_TIMEOUT | CBS connection timeout |
 | FINERACT_READ_TIMEOUT | CBS response read timeout |
-| FINERACT_RETRY_MAX_ATTEMPTS | Maximum retry attempts |
+| FINERACT_RETRY_MAX_ATTEMPTS | Maximum attempts including the initial call. The remaining retries are shared across one schedule request. |
 | FINERACT_RATE_LIMIT | Outbound rate limit |
 | FINERACT_MAX_CONCURRENT_CALLS | Maximum concurrent CBS calls |
 
@@ -175,7 +175,7 @@ Actual credentials, certificates, and truststore files are excluded from version
 
 ## 9. TLS Truststore Setup
 
-For local Apache Fineract environments using a self-signed certificate, create a dedicated PKCS12 truststore.
+Reuse `certs/fineract-trust-local.p12` if it contains the current Fineract certificate. Create a PKCS12 truststore when setting up a new checkout or replacing the CBS certificate.
 
 The following commands can be executed using Git Bash or a compatible shell.
 
@@ -189,10 +189,10 @@ keytool -printcert \
   -rfc > certs/fineract.crt
 ```
 
-Inspect the certificate and verify its fingerprint against the trusted CBS certificate before importing it.
+Compare the SHA-256 fingerprint against a certificate obtained from the trusted Fineract deployment. For the local setup, verify that the certificate SAN covers `localhost` for the host JVM and `host.docker.internal` for Docker Desktop.
 
 ```bash
-keytool -printcert -file certs/fineract.crt
+keytool -printcert -v -file certs/fineract.crt
 ```
 
 Import the verified certificate:
@@ -217,10 +217,10 @@ Configure the corresponding environment variables:
 
 ```dotenv
 FINERACT_TRUST_STORE_HOST_PATH=./certs/fineract-trust-local.p12
-FINERACT_TRUST_STORE_PASSWORD=<truststore-password>
+FINERACT_TRUST_STORE_PASSWORD=
 ```
 
-The hostname configured in FINERACT_BASE_URL must match a valid identity in the CBS TLS certificate.
+Set `FINERACT_TRUST_STORE_PASSWORD` in `.env` to the password entered when creating the PKCS12 store. The `FINERACT_BASE_URL` hostname must match the CBS certificate.
 
 TLS certificate and hostname verification must remain enabled. Importing a certificate into a truststore does not bypass hostname verification.
 
@@ -249,7 +249,7 @@ docker compose config --quiet
 Build and start the application:
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build --wait
 ```
 
 Check the container status:
@@ -278,10 +278,10 @@ Configure the environment variables for local execution using the appropriate CB
 
 ```bash
 export FINERACT_BASE_URL=https://localhost:8443/fineract-provider/api/v1
-export FINERACT_TRUST_STORE=file:./certs/fineract-trust-local.p12
+export FINERACT_TRUST_STORE="file:$(pwd)/certs/fineract-trust-local.p12"
 ```
 
-Set the required CBS credentials, tenant identifier, and truststore password in the shell environment.
+Set `FINERACT_USERNAME`, `FINERACT_PASSWORD`, `FINERACT_TENANT_ID`, and `FINERACT_TRUST_STORE_PASSWORD` in the same shell. Gradle reads these environment variables from the shell.
 
 Start the application:
 
@@ -289,10 +289,12 @@ Start the application:
 ./gradlew bootRun
 ```
 
-For Windows Command Prompt:
+On Windows PowerShell, set the credentials, tenant ID, and truststore password in the shell as above, then set the host URL and absolute truststore URI.
 
-```cmd
-gradlew.bat bootRun
+```powershell
+$env:FINERACT_BASE_URL = 'https://localhost:8443/fineract-provider/api/v1'
+$env:FINERACT_TRUST_STORE = ([Uri]::new((Resolve-Path .\certs\fineract-trust-local.p12).Path)).AbsoluteUri
+.\gradlew.bat bootRun
 ```
 
 The default application URL is:
@@ -340,9 +342,9 @@ The requested amount and tenor must comply with the selected loan product config
 
 1. Validate the incoming request.
 2. Retrieve and validate customer information.
-3. Retrieve loan product configuration.
-4. Retrieve the current CBS business date.
-5. Validate loan parameters and product availability.
+3. Retrieve the loan product and validate the amount and tenor.
+4. Retrieve the current CBS `BUSINESS_DATE`.
+5. Validate product availability on that date.
 6. Request repayment schedule calculation from Apache Fineract.
 7. Validate and map the CBS response.
 8. Return the loan simulation result.
@@ -362,9 +364,7 @@ The following Postman collections are provided:
 | [Apache Fineract](postman-collection/apache-fineract.postman_collection.json) | CBS configuration, test data preparation, and direct API verification |
 | [Online Lending API](postman-collection/loan-api.postman_collection.json) | Functional API verification and error handling scenarios |
 
-Import the collections into Postman and configure the required collection variables before execution.
-
-CBS setup requests should only be executed against an authorized local test environment.
+Set `loanApiBaseUrl`, `loanCustomerId`, and `loanProductId` in the Online Lending API collection. For direct Fineract checks, supply `fineractUsername` and `fineractPassword` through a private Postman environment and run **Read and calculate**. The manual CBS setup folder changes tenant data and is disabled by default.
 
 ## 14. Build and Testing
 
@@ -374,11 +374,13 @@ Build the application:
 ./gradlew clean build
 ```
 
-Execute automated tests:
+Run unit and WireMock integration tests together with JaCoCo.
 
 ```bash
-./gradlew test
+./gradlew test jacocoTestReport
 ```
+
+On Windows, use `.\gradlew.bat test jacocoTestReport`.
 
 Generate the Spring Boot executable JAR:
 
@@ -423,7 +425,7 @@ WireMock is used to simulate Apache Fineract responses without requiring a runni
 
 - Apache Fineract is the source of truth for financial calculations.
 - Customers and loan products must already exist in the CBS.
-- The CBS business date must be initialized.
+- The configured tenant must have one valid `BUSINESS_DATE`. Supported products use IDR, monthly repayments, fixed interest, and a single disbursement.
 - Loan simulation is read-only and does not create loan applications or financial transactions.
 - Simulation results are estimates and do not represent loan approval.
 - Rate limiting and circuit breaker state are managed at the application instance level.
