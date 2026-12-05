@@ -234,7 +234,7 @@ paths:
                       - LOAN_PRODUCT_UNAVAILABLE
                       - INVALID_LOAN_AMOUNT
                       - INVALID_LOAN_TENOR
-                      - LOAN_SIMULATION_REJECTED
+                      - LOAN_SCHEDULE_REJECTED
               examples:
                 CUSTOMER_INACTIVE:
                   value:
@@ -259,9 +259,9 @@ paths:
                     code: INVALID_LOAN_TENOR
                     message: Loan tenor is outside the allowed product limits
                     correlationId: 550e8400-e29b-41d4-a716-446655440000
-                LOAN_SIMULATION_REJECTED:
+                LOAN_SCHEDULE_REJECTED:
                   value:
-                    code: LOAN_SIMULATION_REJECTED
+                    code: LOAN_SCHEDULE_REJECTED
                     message: Loan simulation was rejected by the core banking system
                     correlationId: 550e8400-e29b-41d4-a716-446655440000
         '500':
@@ -540,7 +540,7 @@ components:
           - LOAN_PRODUCT_UNAVAILABLE
           - INVALID_LOAN_AMOUNT
           - INVALID_LOAN_TENOR
-          - LOAN_SIMULATION_REJECTED
+          - LOAN_SCHEDULE_REJECTED
           - INTERNAL_SERVER_ERROR
           - CBS_INTEGRATION_ERROR
           - CBS_UNAVAILABLE
