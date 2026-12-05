@@ -9,6 +9,7 @@ import feign.auth.BasicAuthRequestInterceptor;
 import feign.codec.ErrorDecoder;
 import org.slf4j.MDC;
 import org.springframework.context.annotation.Bean;
+import tools.jackson.databind.ObjectMapper;
 
 public class FineractFeignConfiguration {
     @Bean
@@ -22,8 +23,8 @@ public class FineractFeignConfiguration {
     }
 
     @Bean
-    ErrorDecoder fineractErrorDecoder() {
-        return new FineractErrorDecoder();
+    ErrorDecoder fineractErrorDecoder(ObjectMapper mapper) {
+        return new FineractErrorDecoder(mapper);
     }
 
     @Bean

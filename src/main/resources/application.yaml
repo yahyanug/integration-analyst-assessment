@@ -43,11 +43,7 @@ integration:
       trust-store-password: ${FINERACT_TRUST_STORE_PASSWORD:}
 
 loan:
-  request-deadline: ${LOAN_REQUEST_DEADLINE:${loan.quote.request-deadline:${LOAN_QUOTE_REQUEST_DEADLINE:${loan.simulation.request-deadline:${LOAN_SIMULATION_REQUEST_DEADLINE:10s}}}}}
-  api:
-    success-message: Loan simulation calculated successfully
-    rejection-code: LOAN_SIMULATION_REJECTED
-    rejection-message: Loan simulation was rejected by the core banking system
+  request-deadline: ${LOAN_REQUEST_DEADLINE:10s}
 
 resilience4j:
   circuitbreaker:
@@ -67,12 +63,10 @@ resilience4j:
       fineract:
         limit-for-period: ${FINERACT_RATE_LIMIT:50}
         limit-refresh-period: 1s
-        timeout-duration: 0ms
   bulkhead:
     instances:
       fineract:
         max-concurrent-calls: ${FINERACT_MAX_CONCURRENT_CALLS:20}
-        max-wait-duration: 0ms
 
 management:
   health:

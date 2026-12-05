@@ -1,7 +1,7 @@
 package com.iaa.config;
 
+import com.iaa.feign.FineractHttpTransport;
 import feign.Client;
-import feign.hc5.ApacheHttp5Client;
 import java.io.InputStream;
 import java.security.KeyStore;
 import javax.net.ssl.SSLContext;
@@ -54,7 +54,7 @@ public class IntegrationConfiguration {
 
     @Bean
     Client fineractFeignTransport(CloseableHttpClient fineractHttpClient) {
-        return new ApacheHttp5Client(fineractHttpClient);
+        return new FineractHttpTransport(fineractHttpClient);
     }
 
     private SSLContext sslContext(FineractSslProperties ssl) throws Exception {

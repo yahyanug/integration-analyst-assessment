@@ -5,6 +5,8 @@ import com.iaa.dto.fineract.FineractBusinessDate;
 import com.iaa.dto.fineract.FineractClientData;
 import com.iaa.dto.request.LoanRequest;
 import com.iaa.exception.ErrorCode;
+import com.iaa.exception.FineractException;
+import com.iaa.exception.FineractException.Kind;
 import com.iaa.exception.LoanException;
 import java.math.BigDecimal;
 import java.time.DateTimeException;
@@ -93,7 +95,7 @@ public class LoanValidator {
         try {
             return LocalDate.of(year, date.get(1).intValue(), date.get(2).intValue());
         } catch (DateTimeException failure) {
-            throw new LoanException(ErrorCode.CBS_INTEGRATION_ERROR);
+            throw new FineractException(ErrorCode.CBS_INTEGRATION_ERROR, Kind.MALFORMED_RESPONSE, 0);
         }
     }
 
@@ -123,7 +125,7 @@ public class LoanValidator {
 
     static void requireCbs(boolean valid) {
         if (!valid) {
-            throw new LoanException(ErrorCode.CBS_INTEGRATION_ERROR);
+            throw new FineractException(ErrorCode.CBS_INTEGRATION_ERROR, Kind.MALFORMED_RESPONSE, 0);
         }
     }
 }

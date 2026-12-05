@@ -11,6 +11,14 @@ public final class LoanRequestDeadlineService {
         expiresAt = System.nanoTime() + duration.toNanos();
     }
 
+    long expiresAt() {
+        return expiresAt;
+    }
+
+    boolean isExpired() {
+        return expiresAt - System.nanoTime() <= 0;
+    }
+
     public long remainingNanos() {
         long remaining = expiresAt - System.nanoTime();
         if (remaining <= 0 || Thread.currentThread().isInterrupted()) {

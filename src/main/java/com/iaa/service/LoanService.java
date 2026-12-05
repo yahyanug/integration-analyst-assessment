@@ -51,6 +51,6 @@ public class LoanService {
         });
         deadline.remainingNanos();
         log.atInfo().addKeyValue("code", "SUCCESS").log("Loan schedule completed");
-        return new LoanResponse("SUCCESS", properties.getApi().getSuccessMessage(), result);
+        return new LoanResponse("SUCCESS", "Loan simulation calculated successfully", result);
     }
 }

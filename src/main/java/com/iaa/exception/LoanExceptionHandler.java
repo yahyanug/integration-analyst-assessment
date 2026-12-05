@@ -1,12 +1,10 @@
 package com.iaa.exception;
 
-import com.iaa.config.LoanProperties;
 import com.iaa.controller.LoanController;
 import com.iaa.dto.response.ErrorResponse;
 import com.iaa.dto.FieldError;
 import com.iaa.filter.CorrelationIdFilter;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @Slf4j
 @RestControllerAdvice(assignableTypes = LoanController.class)
-@RequiredArgsConstructor
 public class LoanExceptionHandler {
-    private final LoanProperties properties;
-
     @ExceptionHandler(LoanException.class)
     ResponseEntity<ErrorResponse> loanFailure(LoanException failure) {
         return response(failure.getCode(), failure.getErrors());
@@ -50,10 +45,7 @@ public class LoanExceptionHandler {
     private ResponseEntity<ErrorResponse> response(ErrorCode code, List<FieldError> errors) {
         log.atInfo().addKeyValue("code", code.name()).addKeyValue("status", code.getStatus().value())
                 .log("Loan schedule failed");
-        boolean rejected = code == ErrorCode.LOAN_SCHEDULE_REJECTED;
-        String responseCode = rejected ? properties.getApi().getRejectionCode() : code.name();
-        String message = rejected ? properties.getApi().getRejectionMessage() : code.getMessage();
-        return ResponseEntity.status(code.getStatus()).body(new ErrorResponse(responseCode, message,
+        return ResponseEntity.status(code.getStatus()).body(new ErrorResponse(code.name(), code.getMessage(),
                 MDC.get(CorrelationIdFilter.MDC_KEY), errors));
     }
 }

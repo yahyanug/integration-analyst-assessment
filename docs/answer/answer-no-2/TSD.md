@@ -63,7 +63,7 @@ flowchart LR
 | Parameter | Value |
 |---|---|
 | Method | POST |
-| Endpoint | `/api/v1/loans/simulation` |
+| Endpoint | `/api/v1/loans/calculate-repayment-schedule` |
 | Content-Type | application/json |
 | Processing Type | Synchronous |
 | Operation Type | Read-only simulation |

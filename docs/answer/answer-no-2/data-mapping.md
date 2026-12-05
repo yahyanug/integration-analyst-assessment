@@ -6,7 +6,7 @@ This document describes the request, response, and error mapping between the Loa
 
 **Application API:**
 
-`POST /api/v1/loans/simulation`
+`POST /api/v1/loans/calculate-repayment-schedule`
 
 **External API:**
 
