@@ -5,39 +5,21 @@ server:
 spring:
   application:
     name: integration-analyst-assessment
-
   lifecycle:
     timeout-per-shutdown-phase: 20s
-
   jackson:
+    read:
+      strict-duplicate-detection: true
+    mapper:
+      allow-coercion-of-scalars: false
     deserialization:
       fail-on-unknown-properties: true
-
+      accept-float-as-int: false
+      fail-on-trailing-tokens: true
   cloud:
     openfeign:
       circuitbreaker:
         enabled: false
-
-      client:
-        config:
-          fineract:
-            connectTimeout: 1000
-            readTimeout: 2000
-            loggerLevel: NONE
-
-      httpclient:
-        disable-ssl-validation: false
-        follow-redirects: false
-        max-connections: 50
-        max-connections-per-route: 20
-        connection-timeout: 1000
-
-        hc5:
-          enabled: true
-          connection-request-timeout: 500
-          connection-request-timeout-unit: MILLISECONDS
-          socket-timeout: 2
-          socket-timeout-unit: SECONDS
 
 integration:
   fineract:
@@ -45,28 +27,29 @@ integration:
     username: ${FINERACT_USERNAME:}
     password: ${FINERACT_PASSWORD:}
     tenant-id: ${FINERACT_TENANT_ID:default}
-    date-format: yyyy-MM-dd
-    locale: en_US
-
+    http:
+      connect-timeout: ${FINERACT_CONNECT_TIMEOUT:1s}
+      read-timeout: ${FINERACT_READ_TIMEOUT:2s}
+      acquisition-timeout: ${FINERACT_ACQUISITION_TIMEOUT:500ms}
+      max-connections: ${FINERACT_MAX_CONNECTIONS:50}
+      max-connections-per-route: ${FINERACT_MAX_CONNECTIONS_PER_ROUTE:20}
+    retry:
+      max-attempts: ${FINERACT_RETRY_MAX_ATTEMPTS:3}
+      initial-delay: ${FINERACT_RETRY_INITIAL_DELAY:200ms}
+      max-delay: ${FINERACT_RETRY_MAX_DELAY:2s}
+      jitter: ${FINERACT_RETRY_JITTER:0.2}
     ssl:
       trust-store: ${FINERACT_TRUST_STORE:}
       trust-store-password: ${FINERACT_TRUST_STORE_PASSWORD:}
 
 loan:
-  simulation:
-    request-deadline: 10s
+  request-deadline: ${LOAN_REQUEST_DEADLINE:${loan.quote.request-deadline:${LOAN_QUOTE_REQUEST_DEADLINE:${loan.simulation.request-deadline:${LOAN_SIMULATION_REQUEST_DEADLINE:10s}}}}}
+  api:
+    success-message: Loan simulation calculated successfully
+    rejection-code: LOAN_SIMULATION_REJECTED
+    rejection-message: Loan simulation was rejected by the core banking system
 
 resilience4j:
-  retry:
-    instances:
-      fineract:
-        max-attempts: 3
-        wait-duration: 200ms
-        enable-exponential-backoff: true
-        exponential-backoff-multiplier: 2
-        enable-randomized-wait: true
-        randomized-wait-factor: 0.2
-
   circuitbreaker:
     instances:
       fineract:
@@ -77,32 +60,33 @@ resilience4j:
         wait-duration-in-open-state: 30s
         permitted-number-of-calls-in-half-open-state: 3
         automatic-transition-from-open-to-half-open-enabled: true
-
+        register-health-indicator: true
+        allow-health-indicator-to-fail: true
   ratelimiter:
     instances:
       fineract:
-        limit-for-period: 50
+        limit-for-period: ${FINERACT_RATE_LIMIT:50}
         limit-refresh-period: 1s
         timeout-duration: 0ms
-
   bulkhead:
     instances:
       fineract:
-        max-concurrent-calls: 20
+        max-concurrent-calls: ${FINERACT_MAX_CONCURRENT_CALLS:20}
         max-wait-duration: 0ms
 
 management:
+  health:
+    circuitbreakers:
+      enabled: true
   endpoints:
     web:
       exposure:
         include: health,info,metrics
-
   endpoint:
     health:
       show-details: never
       probes:
         enabled: true
-
   metrics:
     tags:
       application: ${spring.application.name}
@@ -110,15 +94,12 @@ management:
 springdoc:
   api-docs:
     version: OPENAPI_3_1
-    path: /v3/api-docs
-
   swagger-ui:
     path: /swagger-ui.html
+    url: /openapi.yaml
+    disable-swagger-default-url: true
 
 logging:
-  level:
-    root: INFO
-    com.iaa: INFO
-
-  pattern:
-    level: "%5p [correlationId=%X{correlationId:-}]"
+  structured:
+    format:
+      console: logstash

@@ -35,3 +35,9 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Local integration configuration ###
+.env
+.env.*
+!.env.example
+*.p12

@@ -1,0 +1,11 @@
+*
+!gradlew
+!build.gradle
+!settings.gradle
+!gradle/
+!gradle/**
+!api/
+!api/openapi.yaml
+!src/
+!src/main/
+!src/main/**

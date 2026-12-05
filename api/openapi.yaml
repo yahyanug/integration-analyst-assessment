@@ -11,7 +11,7 @@ tags:
 - name: Loans
   description: Loan simulation operations
 paths:
-  /api/v1/loans/simulation:
+  /api/v1/loans/calculate-repayment-schedule:
     post:
       tags:
       - Loans

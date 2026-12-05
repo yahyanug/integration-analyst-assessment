@@ -1,12 +1,5 @@
 # Integration Analyst Assessment
 
-Online Lending API integration using Spring Boot and Apache Fineract as an external Core Banking System (CBS).
-
-## Assessment Scope
-
-- Question 1: Architecture Analysis.
-- Question 2: Loan Simulation API Design and Implementation.
-
 ## Documentation
 
 | Document | Description |
@@ -19,8 +12,11 @@ Online Lending API integration using Spring Boot and Apache Fineract as an exter
 
 ## Local Environment Setup
 
-Follow the [Apache Fineract Setup Guide](docs/FINERACT-LOCAL-SETUP.md) to prepare the Core Banking System and initialize the required test data.
+Use JDK 21, export the settings in [.env.example](.env.example), and run `./gradlew bootRun`. Prepare the test tenant and business date using the [Apache Fineract Setup Guide](docs/FINERACT-LOCAL-SETUP.md).
 
-## Postman Collection
+Use `POST /api/v1/loans/calculate-repayment-schedule` or open Swagger UI at `http://localhost:8080/swagger-ui.html`. Schedule calculation is read-only.
 
-Import the [Apache Fineract Postman Collection](postman-collection/apache-fineract.postman_collection.json) and execute the requests according to the setup guide.
+## Postman and Tests
+
+For CBS test data, follow the setup sequence in the [Apache Fineract Postman collection](postman-collection/apache-fineract.postman_collection.json). Use `PUT` for the `enable-business-date` update.
+Run `./gradlew clean build` to build the application and execute the JUnit and WireMock tests.
