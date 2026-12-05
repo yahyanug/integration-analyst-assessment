@@ -228,4 +228,130 @@ The dates above are examples from local integration testing and must not be hard
     "annualInterestRate": 12,
     "totalInterest": 330927.33,
     "totalFees": 0.00,
-    "totalRepayment": 533092
+    "totalRepayment": 5330927.33,
+    "monthlyInstallment": 444243.94,
+    "repaymentSchedule": [
+      {
+        "installmentNumber": 1,
+        "dueDate": "2027-01-04",
+        "principal": 394243.94,
+        "interest": 50000.00,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 4605756.06
+      },
+      {
+        "installmentNumber": 2,
+        "dueDate": "2027-02-04",
+        "principal": 398186.38,
+        "interest": 46057.56,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 4207569.68
+      },
+      {
+        "installmentNumber": 3,
+        "dueDate": "2027-03-04",
+        "principal": 402168.24,
+        "interest": 42075.70,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 3805401.44
+      },
+      {
+        "installmentNumber": 4,
+        "dueDate": "2027-04-04",
+        "principal": 406189.93,
+        "interest": 38054.01,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 3399211.51
+      },
+      {
+        "installmentNumber": 5,
+        "dueDate": "2027-05-04",
+        "principal": 410251.82,
+        "interest": 33992.12,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 2988959.69
+      },
+      {
+        "installmentNumber": 6,
+        "dueDate": "2027-06-04",
+        "principal": 414354.34,
+        "interest": 29889.60,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 2574605.35
+      },
+      {
+        "installmentNumber": 7,
+        "dueDate": "2027-07-04",
+        "principal": 418497.89,
+        "interest": 25746.05,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 2156107.46
+      },
+      {
+        "installmentNumber": 8,
+        "dueDate": "2027-08-04",
+        "principal": 422682.87,
+        "interest": 21561.07,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 1733424.59
+      },
+      {
+        "installmentNumber": 9,
+        "dueDate": "2027-09-04",
+        "principal": 426909.69,
+        "interest": 17334.25,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 1306514.90
+      },
+      {
+        "installmentNumber": 10,
+        "dueDate": "2027-10-04",
+        "principal": 431178.79,
+        "interest": 13065.15,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 875336.11
+      },
+      {
+        "installmentNumber": 11,
+        "dueDate": "2027-11-04",
+        "principal": 435490.58,
+        "interest": 8753.36,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.94,
+        "remainingPrincipal": 439845.53
+      },
+      {
+        "installmentNumber": 12,
+        "dueDate": "2027-12-04",
+        "principal": 439845.53,
+        "interest": 4398.46,
+        "fees": 0.00,
+        "penalties": 0.00,
+        "installmentAmount": 444243.99,
+        "remainingPrincipal": 0.00
+      }
+    ]
+  }
+}
+```
