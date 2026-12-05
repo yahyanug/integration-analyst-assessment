@@ -98,20 +98,13 @@ public class FineractGatewayService {
     private <T> T executeWithinBudget(Operation operation, LoanRequestDeadlineService deadline, Function<Request.Options, T> call) {
         // Retry wraps each attempt. A worker holds the bulkhead through HTTP exchange and response validation.
         int maxRetries = properties.getRetry().getMaxAttempts() - 1;
-        FineractException firstFailure = null;
         for (int number = 1; ; number++) {
             requireAttemptBudget(deadline);
             try {
                 return awaitAttempt(operation, deadline, number, call);
             } catch (FineractException failure) {
-                if (!failure.isRetryable()) {
+                if (!failure.isRetryable() || !deadline.tryReserveRetry(maxRetries)) {
                     throw failure;
-                }
-                if (firstFailure == null) {
-                    firstFailure = failure;
-                }
-                if (!deadline.tryReserveRetry(maxRetries)) {
-                    throw firstFailure;
                 }
                 backoff(operation, deadline, number);
             }

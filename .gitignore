@@ -41,3 +41,7 @@ out/
 .env.*
 !.env.example
 *.p12
+/certs/
+*.jks
+*.key
+*.pem
