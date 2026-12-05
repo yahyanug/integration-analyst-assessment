@@ -390,13 +390,11 @@ components:
         customerId:
           type: integer
           format: int64
-          minimum: 1
           maximum: 9223372036854775807
           description: Existing Fineract client ID for assessment purposes.
         productId:
           type: integer
           format: int64
-          minimum: 1
           maximum: 9223372036854775807
           description: Existing Fineract loan product ID.
         amount:
@@ -461,7 +459,6 @@ components:
         productId:
           type: integer
           format: int64
-          minimum: 1
           maximum: 9223372036854775807
         productName:
           type: string
