@@ -1,0 +1,9 @@
+{
+  "userMessageGlobalisationCode": "error.msg.resource.not.found",
+  "errors": [
+    {
+      "userMessageGlobalisationCode": "error.msg.client.not.found.with.client.id",
+      "defaultUserMessage": "Sanitized fixture detail"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "userMessageGlobalisationCode": "validation.msg.domain.rule.violation",
+  "errors": [
+    {
+      "userMessageGlobalisationCode": "error.msg.loan.application.disbursement.date.on.holiday",
+      "defaultUserMessage": "Sanitized fixture detail"
+    }
+  ]
+}

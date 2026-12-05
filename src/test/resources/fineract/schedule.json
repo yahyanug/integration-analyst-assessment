@@ -1,0 +1,25 @@
+{
+  "currency": {"code": "IDR", "decimalPlaces": 2},
+  "loanTermInDays": 365,
+  "totalPrincipalDisbursed": 5000000.00,
+  "totalPrincipalExpected": 5000000.00,
+  "totalInterestCharged": 330927.33,
+  "totalFeeChargesCharged": 0.00,
+  "totalPenaltyChargesCharged": 0.00,
+  "totalRepaymentExpected": 5330927.33,
+  "periods": [
+    {"dueDate": [2026, 12, 4], "principalDisbursed": 5000000.00, "feeChargesDue": 0.00, "totalDueForPeriod": 0.00, "principalLoanBalanceOutstanding": 5000000.00},
+    {"period": 1, "dueDate": [2027, 1, 4], "principalDue": 394243.94, "interestDue": 50000.00, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 4605756.06},
+    {"period": 2, "dueDate": [2027, 2, 4], "principalDue": 398186.38, "interestDue": 46057.56, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 4207569.68},
+    {"period": 3, "dueDate": [2027, 3, 4], "principalDue": 402168.24, "interestDue": 42075.70, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 3805401.44},
+    {"period": 4, "dueDate": [2027, 4, 4], "principalDue": 406189.93, "interestDue": 38054.01, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 3399211.51},
+    {"period": 5, "dueDate": [2027, 5, 4], "principalDue": 410251.82, "interestDue": 33992.12, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 2988959.69},
+    {"period": 6, "dueDate": [2027, 6, 4], "principalDue": 414354.34, "interestDue": 29889.60, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 2574605.35},
+    {"period": 7, "dueDate": [2027, 7, 4], "principalDue": 418497.89, "interestDue": 25746.05, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 2156107.46},
+    {"period": 8, "dueDate": [2027, 8, 4], "principalDue": 422682.87, "interestDue": 21561.07, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 1733424.59},
+    {"period": 9, "dueDate": [2027, 9, 4], "principalDue": 426909.69, "interestDue": 17334.25, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 1306514.90},
+    {"period": 10, "dueDate": [2027, 10, 4], "principalDue": 431178.79, "interestDue": 13065.15, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 875336.11},
+    {"period": 11, "dueDate": [2027, 11, 4], "principalDue": 435490.58, "interestDue": 8753.36, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.94, "principalLoanBalanceOutstanding": 439845.53},
+    {"period": 12, "dueDate": [2027, 12, 4], "principalDue": 439845.53, "interestDue": 4398.46, "feeChargesDue": 0.00, "penaltyChargesDue": 0.00, "totalDueForPeriod": 444243.99, "principalLoanBalanceOutstanding": 0.00}
+  ]
+}

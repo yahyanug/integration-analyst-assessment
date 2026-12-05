@@ -1,0 +1,20 @@
+{
+  "dateFormat": "yyyy-MM-dd",
+  "locale": "en_US",
+  "clientId": 1,
+  "productId": 1,
+  "loanType": "individual",
+  "principal": 5000000,
+  "loanTermFrequency": 12,
+  "loanTermFrequencyType": 2,
+  "numberOfRepayments": 12,
+  "repaymentEvery": 1,
+  "repaymentFrequencyType": 2,
+  "interestRatePerPeriod": 12,
+  "amortizationType": 1,
+  "interestType": 0,
+  "interestCalculationPeriodType": 1,
+  "expectedDisbursementDate": "2026-12-04",
+  "submittedOnDate": "2026-12-04",
+  "transactionProcessingStrategyCode": "mifos-standard-strategy"
+}

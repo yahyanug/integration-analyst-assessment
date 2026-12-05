@@ -1,0 +1,9 @@
+{
+  "userMessageGlobalisationCode": "error.msg.resource.not.found",
+  "errors": [
+    {
+      "userMessageGlobalisationCode": "error.msg.loanproduct.id.invalid",
+      "defaultUserMessage": "Sanitized fixture detail"
+    }
+  ]
+}
