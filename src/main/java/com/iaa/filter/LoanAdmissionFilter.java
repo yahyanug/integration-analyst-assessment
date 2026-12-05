@@ -25,6 +25,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -70,6 +71,11 @@ public class LoanAdmissionFilter extends OncePerRequestFilter {
             reject(response, ErrorCode.INVALID_REQUEST, "body_size");
             return;
         }
+        // A consumes mismatch may be rejected before MVC selects the loan controller and its advice.
+        if (!hasJsonContentType(request.getContentType())) {
+            reject(response, ErrorCode.INVALID_REQUEST, "content_type");
+            return;
+        }
         if (!admission.tryAcquire()) {
             admissionRejections.increment();
             reject(response, ErrorCode.CBS_UNAVAILABLE, "admission");
@@ -79,6 +85,17 @@ public class LoanAdmissionFilter extends OncePerRequestFilter {
             chain.doFilter(new BoundedRequest(request, maxBodyBytes), response);
         } finally {
             admission.release();
+        }
+    }
+
+    private boolean hasJsonContentType(String contentType) {
+        if (contentType == null) {
+            return false;
+        }
+        try {
+            return MediaType.APPLICATION_JSON.includes(MediaType.parseMediaType(contentType));
+        } catch (InvalidMediaTypeException invalid) {
+            return false;
         }
     }
 

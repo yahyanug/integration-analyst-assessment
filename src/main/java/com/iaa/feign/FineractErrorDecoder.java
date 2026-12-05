@@ -29,6 +29,7 @@ public final class FineractErrorDecoder implements ErrorDecoder {
     private static final String VALIDATION_ERRORS = "validation.msg.validation.errors.exist";
     private static final String RESOURCE_NOT_FOUND = "error.msg.resource.not.found";
     private static final String CLIENT_NOT_FOUND = "error.msg.client.id.invalid";
+    private static final String CLIENT_NOT_FOUND_WITH_ID = "error.msg.client.not.found.with.client.id";
     private static final String PRODUCT_NOT_FOUND = "error.msg.loanproduct.id.invalid";
 
     private final ObjectReader errorReader;
@@ -137,7 +138,8 @@ public final class FineractErrorDecoder implements ErrorDecoder {
     }
 
     private ErrorCode missingResource(String methodKey, JsonNode error, boolean calculateSchedule) {
-        if ((calculateSchedule || methodKey.startsWith("FineractClient#customer(")) && identifiesResource(error, CLIENT_NOT_FOUND)) {
+        if ((calculateSchedule || methodKey.startsWith("FineractClient#customer("))
+                && (identifiesResource(error, CLIENT_NOT_FOUND) || identifiesResource(error, CLIENT_NOT_FOUND_WITH_ID))) {
             return ErrorCode.CUSTOMER_NOT_FOUND;
         }
         if ((calculateSchedule || methodKey.startsWith("FineractClient#product(")) && identifiesResource(error, PRODUCT_NOT_FOUND)) {

@@ -3,657 +3,739 @@
     "_postman_id": "65913cdd-a75f-48dc-a19f-b8ec17e58a3b",
     "name": "Apache Fineract",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "10618024"
+    "_exporter_id": "10618024",
+    "description": "Configure Basic Auth in a private Postman environment using fineractUsername and fineractPassword. Trust the corresponding Fineract certificate with hostname verification enabled. Run Read and calculate for non-mutating verification. Manual CBS setup changes tenant data and requires an explicit allowFineractWrites opt-in on the intended test environment."
   },
   "item": [
     {
-      "name": "05-calculate-loan-schedule",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
+      "name": "Read and calculate",
+      "item": [
+        {
+          "name": "List configured currencies",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractBaseUrl}}/currencies?fields=selectedCurrencyOptions",
+              "host": [
+                "{{fineractBaseUrl}}"
+              ],
+              "path": [
+                "currencies"
+              ],
+              "query": [
+                {
+                  "key": "fields",
+                  "value": "selectedCurrencyOptions"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
             {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "password",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"Configured currencies are returned\", function () {",
+                  "    const currencies = pm.response.json().selectedCurrencyOptions;",
+                  "    pm.expect(currencies).to.be.an(\"array\").and.not.empty;",
+                  "    currencies.forEach(function (currency) { pm.expect(currency.code).to.be.a(\"string\"); });",
+                  "});"
+                ]
+              }
             }
           ]
         },
-        "method": "POST",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 1,\r\n  \"productId\": 1,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 12,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-12-04\",\r\n  \"submittedOnDate\": \"2026-12-04\",\r\n  \"transactionProcessingStrategyCode\": \"mifos-standard-strategy\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+        {
+          "name": "Get customer",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractBaseUrl}}/clients/{{fineractCustomerId}}",
+              "host": [
+                "{{fineractBaseUrl}}"
+              ],
+              "path": [
+                "clients",
+                "{{fineractCustomerId}}"
+              ]
             }
-          }
-        },
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/loans?command=calculateLoanSchedule",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "loans"
-          ],
-          "query": [
+          },
+          "response": [],
+          "event": [
             {
-              "key": "command",
-              "value": "calculateLoanSchedule"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"The selected customer is returned\", function () {",
+                  "    const customer = pm.response.json();",
+                  "    pm.expect(customer.id).to.eql(Number(pm.variables.get(\"fineractCustomerId\")));",
+                  "    pm.expect(customer.active).to.be.a(\"boolean\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List loan products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractBaseUrl}}/loanproducts",
+              "host": [
+                "{{fineractBaseUrl}}"
+              ],
+              "path": [
+                "loanproducts"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"Loan products have IDs and names\", function () {",
+                  "    const products = pm.response.json();",
+                  "    pm.expect(products).to.be.an(\"array\");",
+                  "    products.forEach(function (product) {",
+                  "        pm.expect(product.id).to.be.a(\"number\");",
+                  "        pm.expect(product.name).to.be.a(\"string\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get loan product",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractBaseUrl}}/loanproducts/{{fineractProductId}}",
+              "host": [
+                "{{fineractBaseUrl}}"
+              ],
+              "path": [
+                "loanproducts",
+                "{{fineractProductId}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"The selected product includes loan bounds and currency\", function () {",
+                  "    const product = pm.response.json();",
+                  "    pm.expect(product.id).to.eql(Number(pm.variables.get(\"fineractProductId\")));",
+                  "    pm.expect(product.currency.code).to.be.a(\"string\");",
+                  "    pm.expect(product.minPrincipal).to.be.at.most(product.maxPrincipal);",
+                  "    pm.expect(product.minNumberOfRepayments).to.be.at.most(product.maxNumberOfRepayments);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get business date configuration",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractBaseUrl}}/configurations/name/enable-business-date",
+              "host": [
+                "{{fineractBaseUrl}}"
+              ],
+              "path": [
+                "configurations",
+                "name",
+                "enable-business-date"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"Business date configuration has an enabled flag\", function () {",
+                  "    const configuration = pm.response.json();",
+                  "    pm.expect(configuration.name).to.eql(\"enable-business-date\");",
+                  "    pm.expect(configuration.enabled).to.be.a(\"boolean\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get BUSINESS_DATE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractBaseUrl}}/businessdate",
+              "host": [
+                "{{fineractBaseUrl}}"
+              ],
+              "path": [
+                "businessdate"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"Exactly one valid BUSINESS_DATE is available\", function () {",
+                  "    pm.collectionVariables.unset(\"fineractBusinessDate\");",
+                  "    const records = pm.response.json();",
+                  "    pm.expect(records).to.be.an(\"array\");",
+                  "    const matches = records.filter(function (row) { return row.type === \"BUSINESS_DATE\"; });",
+                  "    pm.expect(matches).to.have.lengthOf(1);",
+                  "    const source = matches[0].date;",
+                  "    const date = Array.isArray(source) ? source.map(function (part, index) {",
+                  "        return String(part).padStart(index === 0 ? 4 : 2, \"0\");",
+                  "    }).join(\"-\") : source;",
+                  "    pm.expect(date).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "    const parsed = new Date(date + \"T00:00:00Z\");",
+                  "    pm.expect(parsed.toISOString().slice(0, 10)).to.eql(date);",
+                  "    pm.collectionVariables.set(\"fineractBusinessDate\", date);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Calculate repayment schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractBaseUrl}}/loans?command=calculateLoanSchedule",
+              "host": [
+                "{{fineractBaseUrl}}"
+              ],
+              "path": [
+                "loans"
+              ],
+              "query": [
+                {
+                  "key": "command",
+                  "value": "calculateLoanSchedule"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateFormat\": \"yyyy-MM-dd\",\n  \"locale\": \"en_US\",\n  \"clientId\": {{fineractCustomerId}},\n  \"productId\": {{fineractProductId}},\n  \"loanType\": \"individual\",\n  \"principal\": {{fineractAmount}},\n  \"loanTermFrequency\": {{fineractTenorMonths}},\n  \"loanTermFrequencyType\": 2,\n  \"numberOfRepayments\": {{fineractTenorMonths}},\n  \"repaymentEvery\": 1,\n  \"repaymentFrequencyType\": 2,\n  \"interestRatePerPeriod\": {{fineractInterestRatePerPeriod}},\n  \"amortizationType\": 1,\n  \"interestType\": 0,\n  \"interestCalculationPeriodType\": 1,\n  \"expectedDisbursementDate\": \"{{fineractBusinessDate}}\",\n  \"submittedOnDate\": \"{{fineractBusinessDate}}\",\n  \"transactionProcessingStrategyCode\": \"mifos-standard-strategy\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"CBS returned the requested schedule and reconciled totals\", function () {",
+                  "    const result = pm.response.json();",
+                  "    const amount = Number(pm.variables.get(\"fineractAmount\"));",
+                  "    const tenor = Number(pm.variables.get(\"fineractTenorMonths\"));",
+                  "    pm.expect(result.currency.code).to.be.a(\"string\");",
+                  "    pm.expect(result.periods).to.be.an(\"array\");",
+                  "    const rows = result.periods.filter(function (row) { return Number.isInteger(row.period) && row.period > 0; });",
+                  "    pm.expect(rows).to.have.lengthOf(tenor);",
+                  "    pm.expect(result.periods.length - rows.length).to.be.within(0, 1);",
+                  "    let balance = amount, interest = 0, penalties = 0;",
+                  "    let fees = result.periods[0].period > 0 ? 0 : result.periods[0].feeChargesDue;",
+                  "    const equal = function (actual, expected) {",
+                  "        const tolerance = Number.EPSILON * Math.max(1, Math.abs(actual), Math.abs(expected), amount) * (tenor + 4);",
+                  "        pm.expect(actual).to.be.closeTo(expected, tolerance);",
+                  "    };",
+                  "    rows.forEach(function (row, index) {",
+                  "        pm.expect(row.period).to.eql(index + 1);",
+                  "        balance -= row.principalDue;",
+                  "        interest += row.interestDue;",
+                  "        fees += row.feeChargesDue;",
+                  "        penalties += row.penaltyChargesDue;",
+                  "        equal(row.principalLoanBalanceOutstanding, balance);",
+                  "        equal(row.totalDueForPeriod, row.principalDue + row.interestDue + row.feeChargesDue + row.penaltyChargesDue);",
+                  "    });",
+                  "    equal(balance, 0);",
+                  "    equal(result.totalPrincipalExpected, amount);",
+                  "    equal(result.totalInterestCharged, interest);",
+                  "    equal(result.totalFeeChargesCharged, fees);",
+                  "    equal(result.totalPenaltyChargesCharged, penalties);",
+                  "    equal(result.totalRepaymentExpected, amount + interest + fees + penalties);",
+                  "});"
+                ]
+              }
             }
           ]
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "01-currency",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
+      "name": "Manual CBS setup",
+      "item": [
+        {
+          "name": "Enable business date",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractSetupBaseUrl}}/configurations/name/enable-business-date",
+              "host": [
+                "{{fineractSetupBaseUrl}}"
+              ],
+              "path": [
+                "configurations",
+                "name",
+                "enable-business-date"
+              ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
             {
-              "key": "password",
-              "value": "password",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"CBS returned an identifier\", function () {",
+                  "    pm.expect(pm.response.json().resourceId).to.be.a(\"number\").above(0);",
+                  "});"
+                ]
+              }
             }
           ]
         },
-        "method": "GET",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
+        {
+          "name": "Set BUSINESS_DATE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractSetupBaseUrl}}/businessdate",
+              "host": [
+                "{{fineractSetupBaseUrl}}"
+              ],
+              "path": [
+                "businessdate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"BUSINESS_DATE\",\n  \"date\": \"{{fineractBusinessDateToSet}}\",\n  \"dateFormat\": \"yyyy-MM-dd\",\n  \"locale\": \"en_US\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/currencies?fields=selectedCurrencyOptions",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "currencies"
-          ],
-          "query": [
+          "response": [],
+          "event": [
             {
-              "key": "fields",
-              "value": "selectedCurrencyOptions"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"Business date update returned the selected date\", function () {",
+                  "    const result = pm.response.json();",
+                  "    const date = Array.isArray(result.date) ? result.date.map(function (value, index) {",
+                  "        return String(value).padStart(index === 0 ? 4 : 2, \"0\");",
+                  "    }).join(\"-\") : result.date;",
+                  "    pm.expect(result.type).to.eql(\"BUSINESS_DATE\");",
+                  "    pm.expect(date).to.eql(pm.variables.get(\"fineractBusinessDateToSet\"));",
+                  "    pm.collectionVariables.set(\"fineractBusinessDate\", date);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create an active customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractSetupBaseUrl}}/clients",
+              "host": [
+                "{{fineractSetupBaseUrl}}"
+              ],
+              "path": [
+                "clients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"officeId\": {{fineractOfficeId}},\n  \"firstname\": \"{{fineractClientFirstName}}\",\n  \"lastname\": \"{{fineractClientLastName}}\",\n  \"externalId\": \"{{fineractClientExternalId}}\",\n  \"legalFormId\": 1,\n  \"active\": true,\n  \"dateFormat\": \"yyyy-MM-dd\",\n  \"locale\": \"en_US\",\n  \"activationDate\": \"{{fineractBusinessDate}}\",\n  \"submittedOnDate\": \"{{fineractBusinessDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"CBS returned an identifier\", function () {",
+                  "    pm.expect(pm.response.json().resourceId).to.be.a(\"number\").above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a loan product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Fineract-Platform-TenantId",
+                "value": "{{fineractTenantId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{fineractSetupBaseUrl}}/loanproducts",
+              "host": [
+                "{{fineractSetupBaseUrl}}"
+              ],
+              "path": [
+                "loanproducts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Personal Loan\",\n  \"shortName\": \"PLO\",\n  \"description\": \"Personal loan product for online lending assessment\",\n  \"currencyCode\": \"IDR\",\n  \"digitsAfterDecimal\": 2,\n  \"inMultiplesOf\": 0,\n  \"principal\": 5000000,\n  \"minPrincipal\": 1000000,\n  \"maxPrincipal\": 20000000,\n  \"numberOfRepayments\": 12,\n  \"minNumberOfRepayments\": 3,\n  \"maxNumberOfRepayments\": 24,\n  \"repaymentEvery\": 1,\n  \"repaymentFrequencyType\": 2,\n  \"interestRatePerPeriod\": 12,\n  \"interestRateFrequencyType\": 3,\n  \"amortizationType\": 1,\n  \"interestType\": 0,\n  \"interestCalculationPeriodType\": 1,\n  \"transactionProcessingStrategyCode\": \"mifos-standard-strategy\",\n  \"daysInMonthType\": 1,\n  \"daysInYearType\": 1,\n  \"isInterestRecalculationEnabled\": false,\n  \"includeInBorrowerCycle\": false,\n  \"useBorrowerCycle\": false,\n  \"multiDisburseLoan\": false,\n  \"accountingRule\": 1,\n  \"loanScheduleType\": \"CUMULATIVE\",\n  \"charges\": [],\n  \"dateFormat\": \"yyyy-MM-dd\",\n  \"locale\": \"en_US\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "",
+                  "pm.test(\"CBS returned an identifier\", function () {",
+                  "    pm.expect(pm.response.json().resourceId).to.be.a(\"number\").above(0);",
+                  "});"
+                ]
+              }
             }
           ]
         }
-      },
-      "response": []
-    },
-    {
-      "name": "02-create-new-client",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "password",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+      ],
+      "description": "State-changing requests for an isolated test environment. Exclude this folder from verification runs.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"allowFineractWrites\") !== \"true\") {",
+              "    pm.variables.set(\"fineractSetupBaseUrl\", \"\");",
+              "    pm.execution.skipRequest();",
+              "} else {",
+              "    pm.variables.set(\"fineractSetupBaseUrl\", pm.variables.get(\"fineractBaseUrl\"));",
+              "}"
+            ]
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"officeId\": 1,\r\n  \"firstname\": \"Yahya\",\r\n  \"lastname\": \"Nugroho\",\r\n  \"externalId\": \"ASSESSMENT-CLIENT-001\",\r\n  \"legalFormId\": 1,\r\n  \"active\": true,\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"activationDate\": \"2026-12-04\",\r\n  \"submittedOnDate\": \"2026-12-04\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/clients",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "clients"
-          ]
         }
-      },
-      "response": []
-    },
-    {
-      "name": "03-create-loan-product",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "password",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"name\": \"Personal Loan\",\r\n  \"shortName\": \"PLO\",\r\n  \"description\": \"Personal loan product for online lending assessment\",\r\n  \"currencyCode\": \"IDR\",\r\n  \"digitsAfterDecimal\": 2,\r\n  \"inMultiplesOf\": 0,\r\n  \"principal\": 5000000,\r\n  \"minPrincipal\": 1000000,\r\n  \"maxPrincipal\": 20000000,\r\n  \"numberOfRepayments\": 12,\r\n  \"minNumberOfRepayments\": 3,\r\n  \"maxNumberOfRepayments\": 24,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 12,\r\n  \"interestRateFrequencyType\": 3,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"transactionProcessingStrategyCode\": \"mifos-standard-strategy\",\r\n  \"daysInMonthType\": 1,\r\n  \"daysInYearType\": 1,\r\n  \"isInterestRecalculationEnabled\": false,\r\n  \"includeInBorrowerCycle\": false,\r\n  \"useBorrowerCycle\": false,\r\n  \"multiDisburseLoan\": false,\r\n  \"accountingRule\": 1,\r\n  \"loanScheduleType\": \"CUMULATIVE\",\r\n  \"charges\": [],\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/loanproducts",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "loanproducts"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "04-get-loan-product",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "password",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/loanproducts",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "loanproducts"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "06-get-client-detail",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "password",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 227,\r\n  \"productId\": 7,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 10,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-05-25\",\r\n  \"submittedOnDate\": \"2026-05-25\",\r\n  \"transactionProcessingStrategyCode\": \"creocore-strategy\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/clients/1",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "clients",
-            "1"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "07-get-loan-product-detail",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "password",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 227,\r\n  \"productId\": 7,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 10,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-05-25\",\r\n  \"submittedOnDate\": \"2026-05-25\",\r\n  \"transactionProcessingStrategyCode\": \"creocore-strategy\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/loanproducts/1",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "loanproducts",
-            "1"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "08-get-business-date",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "password",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 227,\r\n  \"productId\": 7,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 10,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-05-25\",\r\n  \"submittedOnDate\": \"2026-05-25\",\r\n  \"transactionProcessingStrategyCode\": \"creocore-strategy\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/businessdate",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "businessdate"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "09-get-business-date-config",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "password",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\",\r\n  \"clientId\": 227,\r\n  \"productId\": 7,\r\n  \"loanType\": \"individual\",\r\n  \"principal\": 5000,\r\n  \"loanTermFrequency\": 12,\r\n  \"loanTermFrequencyType\": 2,\r\n  \"numberOfRepayments\": 12,\r\n  \"repaymentEvery\": 1,\r\n  \"repaymentFrequencyType\": 2,\r\n  \"interestRatePerPeriod\": 10,\r\n  \"amortizationType\": 1,\r\n  \"interestType\": 0,\r\n  \"interestCalculationPeriodType\": 1,\r\n  \"expectedDisbursementDate\": \"2026-05-25\",\r\n  \"submittedOnDate\": \"2026-05-25\",\r\n  \"transactionProcessingStrategyCode\": \"creocore-strategy\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/configurations/name/enable-business-date",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "configurations",
-            "name",
-            "enable-business-date"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "10-enable-business-date",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "password",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"enabled\": true\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/configurations/name/enable-business-date",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "configurations",
-            "name",
-            "enable-business-date"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "11-initialize-business-date",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "mifos",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "password",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [
-          {
-            "key": "Fineract-Platform-TenantId",
-            "value": "default"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"type\": \"BUSINESS_DATE\",\r\n  \"date\": \"2026-12-05\",\r\n  \"dateFormat\": \"yyyy-MM-dd\",\r\n  \"locale\": \"en_US\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "https://localhost:8443/fineract-provider/api/v1/businessdate",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "8443",
-          "path": [
-            "fineract-provider",
-            "api",
-            "v1",
-            "businessdate"
-          ]
-        }
-      },
-      "response": []
+      ]
     }
-  ]
+  ],
+  "variable": [
+    {
+      "key": "fineractBaseUrl",
+      "value": "https://localhost:8443/fineract-provider/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "fineractUsername",
+      "value": "",
+      "type": "string",
+      "description": "Set the value in a private local environment."
+    },
+    {
+      "key": "fineractPassword",
+      "value": "",
+      "type": "string",
+      "description": "Set the value in a private local environment."
+    },
+    {
+      "key": "fineractTenantId",
+      "value": "default",
+      "type": "string"
+    },
+    {
+      "key": "fineractCustomerId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "fineractProductId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "fineractAmount",
+      "value": "5000000",
+      "type": "string"
+    },
+    {
+      "key": "fineractTenorMonths",
+      "value": "12",
+      "type": "string"
+    },
+    {
+      "key": "fineractInterestRatePerPeriod",
+      "value": "12",
+      "type": "string"
+    },
+    {
+      "key": "fineractBusinessDate",
+      "value": "",
+      "type": "string",
+      "description": "Populated by Get BUSINESS_DATE."
+    },
+    {
+      "key": "fineractBusinessDateToSet",
+      "value": "",
+      "type": "string",
+      "description": "Provide an explicit date (YYYY-MM-DD) for manual setup."
+    },
+    {
+      "key": "allowFineractWrites",
+      "value": "false",
+      "type": "string",
+      "description": "Enable only in the intended test environment for manual setup."
+    },
+    {
+      "key": "fineractSetupBaseUrl",
+      "value": "",
+      "type": "string",
+      "description": "Resolved from fineractBaseUrl only when writes are enabled."
+    },
+    {
+      "key": "fineractOfficeId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "fineractClientFirstName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fineractClientLastName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fineractClientExternalId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{fineractUsername}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{fineractPassword}}",
+        "type": "string"
+      }
+    ]
+  }
 }

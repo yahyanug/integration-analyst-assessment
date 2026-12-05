@@ -1,78 +1,1070 @@
 {
   "info": {
     "name": "Loan API",
-    "description": "Calculate a loan repayment schedule through the local Spring Boot application.",
+    "description": "Repayment schedule verification against the application OpenAPI. Target an existing customer and monthly loan product. Set the negative-case variables to values outside the product limits and to IDs that do not exist on the target CBS.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "loanApiBaseUrl",
-      "value": "http://localhost:8080"
+      "value": "http://localhost:8080",
+      "type": "string"
     },
     {
       "key": "loanCustomerId",
-      "value": "1"
+      "value": "1",
+      "type": "string"
     },
     {
       "key": "loanProductId",
-      "value": "1"
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "loanAmount",
+      "value": "5000000",
+      "type": "string"
+    },
+    {
+      "key": "loanTenorMonths",
+      "value": "12",
+      "type": "string"
+    },
+    {
+      "key": "missingCustomerId",
+      "value": "2147483647",
+      "type": "string"
+    },
+    {
+      "key": "missingProductId",
+      "value": "2147483647",
+      "type": "string"
+    },
+    {
+      "key": "outOfRangeLoanAmount",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "outOfRangeLoanTenorMonths",
+      "value": "120",
+      "type": "string"
+    },
+    {
+      "key": "loanMaxBodyBytes",
+      "value": "8192",
+      "type": "string",
+      "description": "Set to the target deployment's inbound body limit."
     }
   ],
   "item": [
     {
-      "name": "Calculate repayment schedule",
-      "request": {
-        "auth": {
-          "type": "noauth"
-        },
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": 5000000,\n  \"tenorMonths\": 12\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+      "name": "Successful repayment schedules",
+      "item": [
+        {
+          "name": "Calculate repayment schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": {{loanAmount}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          }
+          },
+          "response": []
         },
-        "url": {
-          "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
-          "host": [
-            "{{loanApiBaseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "loans",
-            "calculate-repayment-schedule"
+        {
+          "name": "Calculate with a supplied correlation ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "{{loanRequestCorrelation}}"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": {{loanAmount}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"loanRequestCorrelation\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            }
           ]
         },
-        "description": "Set loanCustomerId and loanProductId to records from the application's configured Fineract tenant."
-      },
+        {
+          "name": "Replace an invalid correlation ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-ID",
+                "value": "invalid correlation"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": {{loanAmount}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ],
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Returns a repayment schedule\", function () {",
-              "  pm.response.to.have.status(200);",
-              "  const body = pm.response.json();",
-              "  pm.expect(body.code).to.equal(\"SUCCESS\");",
-              "  pm.expect(body.data.repaymentSchedule).to.be.an(\"array\");",
-              "  pm.expect(body.data.repaymentSchedule.length).to.be.greaterThan(0);",
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "",
+              "pm.test(\"Success envelope and product details\", function () {",
+              "    const result = pm.response.json();",
+              "    const data = result.data;",
+              "    pm.expect(result.code).to.eql(\"SUCCESS\");",
+              "    pm.expect(result.message).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(data.productId).to.eql(Number(pm.variables.get(\"loanProductId\")));",
+              "    pm.expect(data.productName).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(data.currency).to.eql(\"IDR\");",
+              "    pm.expect(data.loanAmount).to.eql(Number(pm.variables.get(\"loanAmount\")));",
+              "    pm.expect(data.tenorMonths).to.eql(Number(pm.variables.get(\"loanTenorMonths\")));",
+              "    pm.expect(Number.isInteger(data.loanTermInDays) && data.loanTermInDays > 0).to.eql(true);",
+              "    pm.expect(Number.isFinite(data.annualInterestRate) && data.annualInterestRate >= 0).to.eql(true);",
+              "    pm.expect(data.repaymentSchedule).to.be.an(\"array\").with.lengthOf(data.tenorMonths);",
+              "});",
+              "pm.test(\"Installments reconcile to the CBS monetary totals\", function () {",
+              "    const data = pm.response.json().data;",
+              "    const rows = data.repaymentSchedule;",
+              "    const money = function (value) {",
+              "        pm.expect(Number.isFinite(value) && value >= 0).to.eql(true);",
+              "        return value;",
+              "    };",
+              "    const equal = function (actual, expected) {",
+              "        const tolerance = Number.EPSILON * Math.max(1, Math.abs(actual), Math.abs(expected), data.loanAmount) * (rows.length + 4);",
+              "        pm.expect(actual).to.be.closeTo(expected, tolerance);",
+              "    };",
+              "    let balance = money(data.loanAmount);",
+              "    let previousDate = \"\";",
+              "    let interest = 0, installmentFees = 0, penalties = 0;",
+              "    rows.forEach(function (row, index) {",
+              "        pm.expect(row.installmentNumber).to.eql(index + 1);",
+              "        pm.expect(row.dueDate).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+              "        pm.expect(row.dueDate >= previousDate).to.eql(true);",
+              "        previousDate = row.dueDate;",
+              "        balance -= money(row.principal);",
+              "        interest += money(row.interest);",
+              "        installmentFees += money(row.fees);",
+              "        penalties += money(row.penalties);",
+              "        equal(money(row.installmentAmount), row.principal + row.interest + row.fees + row.penalties);",
+              "        equal(money(row.remainingPrincipal), balance);",
+              "    });",
+              "    equal(balance, 0);",
+              "    equal(money(data.totalInterest), interest);",
+              "    pm.expect(money(data.totalFees)).to.be.at.least(installmentFees - 1e-7);",
+              "    equal(money(data.totalRepayment), data.loanAmount + data.totalInterest + data.totalFees + penalties);",
+              "    equal(money(data.monthlyInstallment), rows[0].installmentAmount);",
               "});"
             ]
           }
         }
-      ],
-      "response": []
+      ]
+    },
+    {
+      "name": "Request validation",
+      "item": [
+        {
+          "name": "Reject missing customerId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{loanProductId}},\n  \"amount\": {{loanAmount}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is INVALID_REQUEST\", function () { pm.expect(pm.response.json().code).to.eql(\"INVALID_REQUEST\"); });",
+                  "pm.test(\"Missing field is reported\", function () {",
+                  "    pm.expect(pm.response.json().errors.some(function (detail) { return detail.field === \"customerId\"; })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject missing productId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"amount\": {{loanAmount}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is INVALID_REQUEST\", function () { pm.expect(pm.response.json().code).to.eql(\"INVALID_REQUEST\"); });",
+                  "pm.test(\"Missing field is reported\", function () {",
+                  "    pm.expect(pm.response.json().errors.some(function (detail) { return detail.field === \"productId\"; })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject missing amount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is INVALID_REQUEST\", function () { pm.expect(pm.response.json().code).to.eql(\"INVALID_REQUEST\"); });",
+                  "pm.test(\"Missing field is reported\", function () {",
+                  "    pm.expect(pm.response.json().errors.some(function (detail) { return detail.field === \"amount\"; })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject missing tenorMonths",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": {{loanAmount}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is INVALID_REQUEST\", function () { pm.expect(pm.response.json().code).to.eql(\"INVALID_REQUEST\"); });",
+                  "pm.test(\"Missing field is reported\", function () {",
+                  "    pm.expect(pm.response.json().errors.some(function (detail) { return detail.field === \"tenorMonths\"; })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customerId\": {{loanCustomerId}},",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is INVALID_REQUEST\", function () { pm.expect(pm.response.json().code).to.eql(\"INVALID_REQUEST\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject unsupported media type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": {{loanAmount}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is INVALID_REQUEST\", function () { pm.expect(pm.response.json().code).to.eql(\"INVALID_REQUEST\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject oversized request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": {{loanAmount}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}{{loanOversizedPadding}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"loanOversizedPadding\", \" \".repeat(Number(pm.variables.get(\"loanMaxBodyBytes\")) + 1));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error code is INVALID_REQUEST\", function () { pm.expect(pm.response.json().code).to.eql(\"INVALID_REQUEST\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Business validation",
+      "item": [
+        {
+          "name": "Customer not found",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{missingCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": {{loanAmount}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error code is CUSTOMER_NOT_FOUND\", function () { pm.expect(pm.response.json().code).to.eql(\"CUSTOMER_NOT_FOUND\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Loan product not found",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{missingProductId}},\n  \"amount\": {{loanAmount}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error code is LOAN_PRODUCT_NOT_FOUND\", function () { pm.expect(pm.response.json().code).to.eql(\"LOAN_PRODUCT_NOT_FOUND\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject amount outside product limits",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": {{outOfRangeLoanAmount}},\n  \"tenorMonths\": {{loanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error code is INVALID_LOAN_AMOUNT\", function () { pm.expect(pm.response.json().code).to.eql(\"INVALID_LOAN_AMOUNT\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject tenor outside product limits",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/api/v1/loans/calculate-repayment-schedule",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loans",
+                "calculate-repayment-schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{loanCustomerId}},\n  \"productId\": {{loanProductId}},\n  \"amount\": {{loanAmount}},\n  \"tenorMonths\": {{outOfRangeLoanTenorMonths}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error code is INVALID_LOAN_TENOR\", function () { pm.expect(pm.response.json().code).to.eql(\"INVALID_LOAN_TENOR\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Actuator",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/actuator/health",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Health is UP\", function () { pm.expect(pm.response.json().status).to.eql(\"UP\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/actuator/health/liveness",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health",
+                "liveness"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Health is UP\", function () { pm.expect(pm.response.json().status).to.eql(\"UP\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/actuator/health/readiness",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health",
+                "readiness"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Health is UP\", function () { pm.expect(pm.response.json().status).to.eql(\"UP\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List metrics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/actuator/metrics",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "metrics"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Integration and request protection metrics are registered\", function () {",
+                  "    const names = pm.response.json().names;",
+                  "    pm.expect(names).to.be.an(\"array\").that.includes(\"cbs.attempt.duration\");",
+                  "    pm.expect(names).to.include(\"loan.inbound.payload.rejections\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read CBS attempt duration metrics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{loanApiBaseUrl}}/actuator/metrics/cbs.attempt.duration",
+              "host": [
+                "{{loanApiBaseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "metrics",
+                "cbs.attempt.duration"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"CBS attempt duration has measurements\", function () {",
+                  "    const metric = pm.response.json();",
+                  "    pm.expect(metric.name).to.eql(\"cbs.attempt.duration\");",
+                  "    pm.expect(metric.measurements).to.be.an(\"array\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"JSON response and correlation ID\", function () {",
+          "    pm.response.to.be.json;",
+          "    const id = pm.response.headers.get(\"X-Correlation-ID\");",
+          "    const supplied = pm.request.headers.get(\"X-Correlation-ID\");",
+          "    const resolved = supplied ? pm.variables.replaceIn(supplied) : \"\";",
+          "    pm.expect(id).to.be.a(\"string\");",
+          "    if (/^[A-Za-z0-9._-]{1,64}$/.test(resolved)) {",
+          "        pm.expect(id).to.eql(resolved);",
+          "    } else {",
+          "        pm.expect(id).to.match(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i);",
+          "    }",
+          "});",
+          "if (pm.response.code >= 400) {",
+          "    pm.test(\"Error envelope carries the response correlation ID\", function () {",
+          "        const error = pm.response.json();",
+          "        pm.expect(error.code).to.be.a(\"string\").and.not.empty;",
+          "        pm.expect(error.message).to.be.a(\"string\").and.not.empty;",
+          "        pm.expect(error.correlationId).to.eql(pm.response.headers.get(\"X-Correlation-ID\"));",
+          "        if (error.errors !== undefined) {",
+          "            pm.expect(error.errors).to.be.an(\"array\");",
+          "            error.errors.forEach(function (detail) {",
+          "                pm.expect(detail.field).to.be.a(\"string\");",
+          "                pm.expect(detail.message).to.be.a(\"string\");",
+          "            });",
+          "        }",
+          "    });",
+          "}"
+        ]
+      }
     }
   ]
 }
